@@ -21,6 +21,13 @@ function run(command, args, cwd = ROOT, quiet = false) {
 }
 const git = (args, cwd = ROOT, quiet = true) => run('git', args, cwd, quiet);
 
+export function hasOwnedChanges(directory, paths) {
+  // Compare content rather than porcelain stat-cache hints (LF/CRLF rebuilds on Windows).
+  return Boolean(git(['diff', '--name-only', '--', ...paths], directory)
+    || git(['diff', '--cached', '--name-only', '--', ...paths], directory)
+    || git(['ls-files', '--others', '--exclude-standard', '--', ...paths], directory));
+}
+
 export function mapDiff(previous, next) {
   const old = new Map(previous.papers.map(p => [p.slug, p]));
   const current = new Map(next.papers.map(p => [p.slug, p]));
@@ -93,7 +100,7 @@ async function publish({ preview }) {
       if (git(['branch', '--show-current']) !== 'main') throw new Error('Publish Map from the main branch');
       const remote = git(['remote', 'get-url', 'origin']);
       if (!/^https:\/\/github\.com\/kugaichen\/blog(?:\.git)?$|^git@github\.com:kugaichen\/blog(?:\.git)?$/.test(remote)) throw new Error('Unexpected origin; only kugaichen/blog is allowed');
-      if (git(['status', '--porcelain', '--untracked-files=all', '--', ...GUARDS])) throw new Error('Map data or its build scripts have uncommitted edits. Review and commit those edits before publishing.');
+      if (hasOwnedChanges(ROOT, GUARDS)) throw new Error('Map data or its build scripts have uncommitted edits. Review and commit those edits before publishing.');
       git(['fetch', 'origin']);
       if (git(['rev-parse', 'HEAD']) !== git(['rev-parse', 'origin/main'])) throw new Error('Local main and origin/main differ. Synchronize the repository before publishing.');
       run('gh', ['run', 'list', '--repo', REPOSITORY, '--limit', '1', '--json', 'databaseId'], ROOT, true);
@@ -139,7 +146,7 @@ async function publish({ preview }) {
     console.log('Pushed blog Map commit: ' + commit);
     // Refresh only by fast-forwarding this exact commit, preserving unrelated working edits.
     git(['fetch', 'origin']);
-    if (git(['rev-parse', 'HEAD']) === base && !git(['status', '--porcelain', '--', ...TARGETS])) {
+    if (git(['rev-parse', 'HEAD']) === base && !hasOwnedChanges(ROOT, TARGETS)) {
       git(['merge', '--ff-only', commit]);
     } else console.log('Remote updated; local working changes preserved. Synchronize local main manually before the next publication.');
     await waitForDeployment(commit);

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { readObsidianMap, checkRemovals, importPaperMap } from './import-paper-map.mjs';
-import { mapDiff, removeOwnedTemporary, waitForDeployment } from './publish-map.mjs';
+import { mapDiff, removeOwnedTemporary, waitForDeployment, hasOwnedChanges } from './publish-map.mjs';
 
 async function fixture(callback) {
   const parent = await fs.realpath(os.tmpdir());
@@ -90,3 +91,24 @@ test('deployment waits for the matching commit and reports failure or timeout ho
   await assert.rejects(waitForDeployment(sha, { log: () => {}, attempts: 1, delay: async () => {}, query: async () => [{ ...complete, conclusion: 'failure' }] }), /deployment failure/);
   await assert.rejects(waitForDeployment(sha, { log: () => {}, attempts: 1, delay: async () => {}, query: async () => [] }), /still pending/);
 });
+
+test('publish guard detects staged, unstaged and new owned files but ignores unrelated edits and line endings', async () => fixture(async dir => {
+  const git = args => execFileSync('git', args, { cwd: dir, windowsHide: true, stdio: 'pipe' });
+  git(['init', '--quiet']);
+  git(['config', 'core.autocrlf', 'true']);
+  git(['config', 'core.safecrlf', 'false']);
+  await fs.writeFile(path.join(dir, 'map.txt'), 'original\n');
+  await fs.writeFile(path.join(dir, 'other.txt'), 'original\n');
+  git(['add', '.']);
+  git(['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '--quiet', '-m', 'fixture']);
+  await fs.writeFile(path.join(dir, 'map.txt'), 'original\r\n');
+  await fs.writeFile(path.join(dir, 'other.txt'), 'unrelated edit\n');
+  assert.equal(hasOwnedChanges(dir, ['map.txt']), false);
+  await fs.writeFile(path.join(dir, 'map.txt'), 'changed\n');
+  assert.equal(hasOwnedChanges(dir, ['map.txt']), true);
+  git(['add', 'map.txt']);
+  await fs.writeFile(path.join(dir, 'map.txt'), 'original\n');
+  assert.equal(hasOwnedChanges(dir, ['map.txt']), true, 'staged edit must still block');
+  await fs.writeFile(path.join(dir, 'new.txt'), 'new owned file\n');
+  assert.equal(hasOwnedChanges(dir, ['new.txt']), true);
+}));
