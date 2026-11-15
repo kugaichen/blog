@@ -16,7 +16,7 @@ export async function buildPaperMap({ check = false } = {}) {
   }
   for (const [slug, value] of Object.entries(readingLinks)) {
     const url = new URL(value);
-    if (!slugs.has(slug) || !["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+    if (!/^[a-zA-Z0-9_-]+$/.test(slug) || !["http:", "https:"].includes(url.protocol) || url.username || url.password) {
       throw new Error(`Invalid curated reading link: ${slug}`);
     }
   }

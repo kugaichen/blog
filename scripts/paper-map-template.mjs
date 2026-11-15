@@ -96,7 +96,7 @@ function clientRecord(paper) {
 export function renderMapPage({ papers, source = {} }) {
   const ordered = [...papers].sort((a, b) => Number(b.year || 0) - Number(a.year || 0) || a.title.localeCompare(b.title, "en"));
   const payload = JSON.stringify(ordered.map(clientRecord)).replace(/</g, "\\u003c").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
-  const sourceLink = publicUrl(source.repository) || "https://github.com/kugaichen/paper-reading-map";
+  const sourceLink = source.kind === 'obsidian' ? '../notes/' : publicUrl(source.repository) || "https://github.com/kugaichen/paper-reading-map";
   return `<!doctype html>
 <html lang="zh-CN">
   <head>
@@ -149,7 +149,7 @@ export function renderMapPage({ papers, source = {} }) {
     </main>
     <footer>
       <p class="footer-meta">© 2026 Kugai Chen</p>
-      <a class="map-source-link" href="${escapeHtml(sourceLink)}" target="_blank" rel="noopener noreferrer">源笔记 <span aria-hidden="true">↗</span></a>
+      <a class="map-source-link" href="${escapeHtml(sourceLink)}">${source.kind === 'obsidian' ? '全部笔记' : '源笔记 ↗'}</a>
       <a class="footer-top" href="#top">回到顶部 ↑</a>
     </footer>
     <script type="application/json" id="paper-map-data">${payload}</script>

@@ -2,3 +2,5 @@
 .sites/
 *.tar.gz
 node_modules/
+.map-sync.local.json
+.map-sync-tmp/

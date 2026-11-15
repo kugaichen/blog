@@ -35,6 +35,7 @@ jobs:
         run: |
           npm run build
           npm run build:check
+          node --test scripts/article-assets.test.mjs scripts/import-paper-map.test.mjs scripts/paper-map.test.mjs scripts/map-sync.test.mjs
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6

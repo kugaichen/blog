@@ -207,6 +207,66 @@ export function normalizeMarkdown(markdown, context = { assets: [], used: new Se
   return text.trim();
 }
 
+// Direct mode intentionally exports no Zotero body, attachments or local vault path.
+export async function readObsidianMap(directory) {
+  const papers = [], notes = [], selection = new Map();
+  const entries = await fs.readdir(directory, { withFileTypes: true });
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+    if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.md')) continue;
+    const raw = await fs.readFile(path.join(directory, entry.name), 'utf8');
+    const front = raw.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/);
+    const flags = front?.[1].match(/^mapPublish:.*$/gm) || [];
+    const slug = entry.name.slice(0, -3).replace(/^@/, '');
+    if (flags.length > 1 || (flags.length && !/^mapPublish:\s*(?:true|false)\s*$/.test(flags[0]))) {
+      throw new Error(`${entry.name}: mapPublish must be an unquoted true or false`);
+    }
+    const selected = flags.length ? /^mapPublish:\s*true\s*$/.test(flags[0]) : null;
+    if (selection.has(slug)) throw new Error(`Duplicate paper slug: ${slug}`);
+    selection.set(slug, selected);
+    if (!selected) continue;
+    if (!/^[a-z\d][a-z\d_-]*$/i.test(slug)) throw new Error(`${entry.name}: unsupported paper identifier`);
+    const { data, content } = parseFrontMatter(raw);
+    if (!token(data.title)) throw new Error(`${entry.name}: title is required`);
+    const context = { assets: [], used: new Set(), issues: [] };
+    const values = {};
+    for (const [name, aliases] of Object.entries(FIELD_NAMES)) {
+      const explicit = data[name === 'summary' ? 'oneSentence' : name];
+      const value = (Array.isArray(explicit) ? explicit.join('\n') : explicit) || field(content, aliases);
+      values[name] = hasContent(value || '') ? normalizeMarkdown(value, context) : '';
+    }
+    const explicitUrl = data.paperUrl || data.url || data.paperURL || data.paperLink;
+    if (explicitUrl && !publicUrl(explicitUrl)) throw new Error(`${entry.name}: invalid public paper URL`);
+    const doi = token(data.doi || data.DOI).replace(/^https?:\/\/doi\.org\//i, '');
+    const status = tokens(data.status, true), tags = tokens(data.tags, true);
+    const year = String(data.year || '').match(/\b\d{4}\b/);
+    const paper = {
+      slug, title: token(data.title), year: year ? Number(year[0]) : null,
+      venue: token(data.venueTag || data.publicationTitle || data.venue),
+      publicationTitle: token(data.publicationTitle || data.venue),
+      topics: tokens(data.topics).length ? tokens(data.topics) : tags.filter(item => !STAGES.has(item) && !status.includes(item)),
+      stage: readingStage(data.readingStage, status), status, ...values,
+      body: '', paperUrl: publicUrl(explicitUrl) || (/^10\.\d{4,9}\/\S+$/.test(doi) ? publicUrl('https://doi.org/' + doi) : ''),
+      authors: tokens(data.authors), tags, images: [],
+      sourcePath: entry.name, unresolvedAssets: context.issues,
+    };
+    papers.push(paper);
+    // Hash the public projection only: private annotation edits do not trigger a release.
+    notes.push({ file: entry.name, sha256: sha256(Buffer.from(JSON.stringify(paper))) });
+  }
+  if (!papers.length) throw new Error('No notes have mapPublish: true; refusing to empty the Map');
+  papers.sort((a, b) => (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title, 'zh-CN'));
+  return { data: { source: { kind: 'obsidian', schemaVersion: 1, hashScope: 'public-fields', notes, assets: [] }, papers }, selection };
+}
+
+export function checkRemovals(previous, next, selection) {
+  const published = new Set(next.papers.map(paper => paper.slug));
+  for (const paper of previous.papers) {
+    if (!published.has(paper.slug) && selection.get(paper.slug) !== false) {
+      throw new Error(`${paper.slug}: previously published note is missing or has no mapPublish flag; set mapPublish: false explicitly to unpublish`);
+    }
+  }
+}
+
 export async function importPaperMap({ source, output, commit, check = false }) {
   if (!/^[a-f\d]{40}$/i.test(commit || '')) throw new Error('--commit must be the 40-character source commit');
   const directory = path.resolve(source, NOTE_DIRECTORY);

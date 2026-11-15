@@ -6,7 +6,9 @@
     "build": "node scripts/build-content.mjs",
     "build:check": "node scripts/build-content.mjs --check",
     "import:post": "node scripts/import-post.mjs",
-    "import:map": "node scripts/import-paper-map.mjs"
+    "import:map": "node scripts/import-paper-map.mjs",
+    "map:preview": "node scripts/publish-map.mjs --preview",
+    "map:publish": "node scripts/publish-map.mjs --publish"
   },
   "dependencies": {
     "marked": "18.0.13"

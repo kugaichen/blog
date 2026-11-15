@@ -5,116 +5,40 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
-import { importPaperMap, normalizeMarkdown, parseFrontMatter, publicUrl, readingStage } from './import-paper-map.mjs';
+import { normalizeMarkdown, parseFrontMatter, publicUrl, readingStage } from './import-paper-map.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const source = process.env.PAPER_MAP_SOURCE || path.join(root, 'output/map-integration/upstream');
-const sourceAvailable = await fs.access(path.join(source, 'obsidian/001_Paper_note_in')).then(() => true, () => false);
-const requiresSource = { skip: sourceAvailable ? false : 'Upstream snapshot is unavailable; set PAPER_MAP_SOURCE to run source comparisons.' };
-const output = path.join(root, 'content/paper-map');
-const commit = 'd2d140185906e25bf013759b143f8364f8b1cde9';
-const data = JSON.parse(await fs.readFile(path.join(output, 'papers.json'), 'utf8'));
-const bySlug = Object.fromEntries(data.papers.map((paper) => [paper.slug, paper]));
-const plainLinks = (value) => value.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\[\[([^\]]+)\]\]/g, '$1');
+const data = JSON.parse(await fs.readFile(path.join(root, 'content/paper-map/papers.json'), 'utf8'));
 
-test('all nine original records and their reading status remain intact', () => {
-  assert.equal(data.papers.length, 9);
-  assert.equal(new Set(data.papers.map((paper) => paper.slug)).size, 9);
-  assert.equal(data.source.commit, commit);
-  assert.deepEqual(bySlug.atrebbq.status, ['已读', '已精读', '评估未读']);
-  assert.equal(bySlug.atrebbq.stage, '精读');
-  assert.deepEqual(bySlug.zhangfast.status, ['AI读']);
-  assert.equal(bySlug.zhangfast.stage, '粗读');
-  assert.equal(bySlug.liu2021scalable.stage, '未读');
-  assert.deepEqual(bySlug.shan2025occamy.topics, ['FPGA', 'Buffer Management', '硬件实现']);
-  assert.deepEqual(bySlug.wu2024mccsa.authors, ['Yongji Wu']);
-  assert.equal(bySlug.shan2025occamy.venue, '');
-  assert.equal(bySlug.atrebbq.paperUrl, '');
+test('published records have unique stable identifiers and valid public fields', () => {
+  assert(data.papers.length > 0);
+  assert.equal(new Set(data.papers.map(p => p.slug)).size, data.papers.length);
+  assert.equal(data.source.notes.length, data.papers.length);
+  for (const paper of data.papers) {
+    assert.match(paper.slug, /^[a-z\d][a-z\d_-]*$/i);
+    assert(paper.title.trim());
+    for (const key of ['summary', 'pros', 'cons', 'thoughts', 'body']) assert.equal(typeof paper[key], 'string');
+    assert(!paper.paperUrl || publicUrl(paper.paperUrl));
+  }
+});
+
+test('direct Obsidian snapshots contain only public projections with matching hashes', () => {
+  if (data.source.kind !== 'obsidian') return;
+  assert.equal(data.source.hashScope, 'public-fields');
+  assert.deepEqual(data.source.assets, []);
+  for (const paper of data.papers) {
+    assert.equal(paper.body, '');
+    assert.deepEqual(paper.images, []);
+    const note = data.source.notes.find(note => note.file === paper.sourcePath);
+    assert.equal(note.sha256, crypto.createHash('sha256').update(JSON.stringify(paper)).digest('hex'));
+  }
+});
+
+test('reading stages retain explicit values and infer known statuses', () => {
   assert.equal(readingStage('值得复盘', ['已精读']), '值得复盘');
-});
-
-test('empty template sections are not presented as authored reading notes', () => {
-  const paper = bySlug.zhao2025insights;
-  assert.equal(paper.stage, '精读');
-  assert.deepEqual(paper.status, ['已精读']);
-  for (const field of ['summary', 'pros', 'cons', 'thoughts', 'body']) assert.equal(paper[field], '');
-  assert.equal(paper.paperUrl, 'https://doi.org/10.48550/arXiv.2505.09343');
-  assert.doesNotMatch(bySlug.cao2024crux.body, /\*\*缺点|\*\*感想|^- [123]$/m);
-  // This unusual value is present in the source; it is preserved, not interpreted.
-  assert.equal(bySlug.wang2023roar.pros, '111');
-});
-
-test('all original inline summaries and critiques preserve their full wording', requiresSource, async () => {
-  const fields = { oneSentence: 'summary', pros: 'pros', cons: 'cons', thoughts: 'thoughts' };
-  let checked = 0;
-  for (const paper of data.papers) {
-    const raw = await fs.readFile(path.join(source, paper.sourcePath), 'utf8');
-    const { content } = parseFrontMatter(raw);
-    for (const [original, field] of Object.entries(fields)) {
-      const match = content.match(new RegExp(`^\\s*(?:-\\s*)?${original}::[ \\t]*(.+)$`, 'm'));
-      if (!match) continue;
-      const expected = plainLinks(match[1].trim());
-      if (expected === '(在这里输入总结)') continue;
-      assert.equal(plainLinks(paper[field]), expected, `${paper.slug}: ${field} must not lose text`);
-      if (!expected) continue;
-      assert.ok(plainLinks(paper.body).includes(expected), `${paper.slug}: ${field} must remain in the body`);
-      checked += 1;
-    }
-  }
-  assert.equal(checked, 18);
-});
-
-test('every imported annotation paragraph survives with its page label', requiresSource, async () => {
-  let checked = 0;
-  for (const paper of data.papers) {
-    const raw = await fs.readFile(path.join(source, paper.sourcePath), 'utf8');
-    const originalQuotes = raw.replace(/\r\n/g, '\n').split('\n').filter((line) => /^>\s*\S/.test(line));
-    const importedQuotes = paper.body.split('\n').filter((line) => /^>\s*\S/.test(line));
-    assert.equal(importedQuotes.length, originalQuotes.length, `${paper.slug}: annotation count`);
-    for (const quote of originalQuotes) {
-      const expected = quote.replace(/\[([^\]]+)\]\(zotero:\/\/[^)]+\)/g, '$1').replaceAll('<', '&lt;').trim();
-      assert.ok(importedQuotes.some((line) => line.trim() === expected), `${paper.slug}: annotation wording`);
-      checked += 1;
-    }
-  }
-  assert.equal(checked, 399);
-});
-
-test('all nine original images are byte-identical and resolve from paper detail pages', async () => {
-  assert.equal(data.source.assets.length, 9);
-  let imageCount = 0;
-  for (const asset of data.source.assets) {
-    const imported = await fs.readFile(path.join(output, asset.file));
-    if (sourceAvailable) {
-      const original = await fs.readFile(path.join(source, asset.source));
-      assert.ok(original.equals(imported), asset.file);
-    }
-    assert.equal(crypto.createHash('sha256').update(imported).digest('hex'), asset.sha256);
-  }
-  for (const paper of data.papers) {
-    const tokens = marked.lexer(paper.body);
-    const imageTokens = [];
-    marked.walkTokens(tokens, (token) => { if (token.type === 'image') imageTokens.push(token); });
-    assert.equal(imageTokens.length, paper.images.length, paper.slug);
-    for (const token of imageTokens) {
-      const url = new URL(token.href, `https://example.test/blog/papers/${paper.slug}/`);
-      assert.ok(url.pathname.startsWith('/blog/papers/images/'));
-      assert.ok(paper.images.some((image) => image.url === token.href && image.alt === token.text));
-      imageCount += 1;
-    }
-  }
-  assert.equal(imageCount, 9);
-});
-
-test('unresolved resources are recorded, and MCCS figures are not guessed into placeholders', () => {
-  assert.ok(bySlug.atrebbq.unresolvedAssets.some((issue) => issue.target === 'BBQ2024Hugo.canvas'));
-  assert.ok(bySlug.shan2025occamy.unresolvedAssets.some((issue) => issue.target === 'Occamy2025.canvas'));
-  assert.ok(bySlug.wu2024mccsa.unresolvedAssets.some((issue) => issue.target === 'annotation.imageRelativePath'));
-  assert.ok(bySlug.atrebbq.body.includes('BBQ2024Hugo.canvas'));
-  const [main, appendix] = bySlug.wu2024mccsa.body.split('## 附图');
-  assert.doesNotMatch(main, /!\[/);
-  assert.equal((appendix.match(/!\[/g) || []).length, 4);
-  assert.doesNotMatch(bySlug.wu2024mccsa.body, /annotation\.imageRelativePath/);
+  assert.equal(readingStage('', ['AI读']), '粗读');
+  assert.equal(readingStage('', ['已精读']), '精读');
+  assert.equal(readingStage('', []), '未读');
 });
 
 test('Markdown filtering retains labels but blocks private and executable targets', () => {
@@ -154,13 +78,4 @@ test('front matter parser refuses unsupported or ambiguous structures', () => {
   assert.throws(() => parseFrontMatter('---\ntitle: |\n  text\n---\n'), /Unsupported/);
   assert.equal(publicUrl('javascript:alert(1)'), '');
   assert.equal(publicUrl('https://user:password@example.test'), '');
-});
-
-test('re-import check is deterministic and verifies every note provenance hash', requiresSource, async () => {
-  const checked = await importPaperMap({ source, output, commit, check: true });
-  assert.deepEqual(checked, data);
-  for (const note of data.source.notes) {
-    const bytes = await fs.readFile(path.join(source, note.file));
-    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), note.sha256);
-  }
 });

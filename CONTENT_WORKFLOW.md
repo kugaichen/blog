@@ -55,23 +55,41 @@ The Notes navigation opens `dist/notes/index.html`, a full date-ordered article 
 
 ## Update the paper reading map
 
-The map uses a local snapshot from [paper-reading-map](https://github.com/kugaichen/paper-reading-map), not a live iframe or a runtime API. Its source is `content/paper-map/papers.json` with images in `content/paper-map/images/`. The snapshot records the upstream commit and source file hashes. Normal site builds need no upstream checkout or network access.
+Obsidian is the editing source. Only this blog is published; the previous Map repository and Vercel site are not used by the new workflow.
 
-To refresh it, obtain the intended upstream checkout, then run:
+### One-time local configuration
 
-```powershell
-npm run import:map -- "<path-to-paper-reading-map-checkout>" --commit "<upstream-commit-sha>"
-npm run build
-npm run build:check
+Copy `.map-sync.example.json` to `.map-sync.local.json` and set `papersDirectory` to the absolute directory containing the paper Markdown files. This configuration is ignored by Git. Use the existing Node.js, Git and GitHub CLI installation/login; run `npm ci` when setting up a new checkout. No token belongs in the configuration.
+
+Use an unquoted boolean in each note's front matter:
+
+```yaml
+mapPublish: true
 ```
 
-The importer reads `obsidian/001_Paper_note_in`, retains the original reading text and status, converts Obsidian image references, and removes private app/file links and empty template sections. Missing assets are reported and recorded in `unresolvedAssets`; they are not invented. An `AI读` status is retained and grouped under `粗读` for browsing. Existing images with unresolved annotation placeholders are kept in an appendix without guessing their correspondence.
+New or unmarked notes stay private. Set `false` to explicitly remove an existing entry. A previously published note that disappears or loses its flag stops the sync instead of silently disappearing from the website. If a Zotero re-import replaces front matter, restore the intended flag before publishing. All-false selections stop rather than empty the entire Map.
 
-Review `content/paper-map/` and generated `dist/papers/` after each import. The importer replaces the snapshot, so make lasting note edits in the upstream notes before importing again. The public map shows the summary, pros, cons and thoughts; raw Zotero annotations and their images remain in the source snapshot and are not published as automatic note pages.
+Keep writing `oneSentence::`, `pros::`, `cons::` and `thoughts::` in Obsidian. Existing nonempty YAML versions of these fields take precedence; avoid keeping conflicting versions in both places. Blank fields are allowed. This process does not generate or rewrite summaries.
 
-Add a `slug: URL` entry to `content/paper-map/reading-links.json` only when an actual organized reading note exists. Reading stage alone does not create a reading link. This file is separate from the imported snapshot, so refreshing upstream data does not overwrite curated links. The map does not add records to the homepage article list or Series.
+### Daily operation
 
-After building, run `node --test scripts/import-paper-map.test.mjs scripts/paper-map.test.mjs` to check import integrity, curated reading links, public-page boundaries and the homepage list. To verify an import is reproducible without writing files, repeat the import command with `--check`.
+- Double-click `publish-map.bat` to sync, validate, commit only Map outputs, push `main` and wait for the matching GitHub Pages deployment.
+- Double-click `preview-map.bat` to inspect a local preview without changing the source notes, Git index, tracked Map files or remote.
+- Terminal equivalents are `npm run map:publish` and `npm run map:preview`.
+
+The script prints added, changed and removed identifiers. No public changes means no commit. Only selected metadata and the four public fields enter `content/paper-map/papers.json`; full Zotero annotations, local paths and attachments are not exported. Hashes cover public projections, so editing private annotations does not trigger publication.
+
+A temporary Git clone builds from committed `main`, preserving unrelated working changes and staged files. Publication stops for uncommitted Map/build-script edits or a local/remote branch mismatch. It checks the expected blog remote, allows no force push, and uses an exclusive local run lock. If interrupted, check that the process has stopped before removing `.map-sync-tmp/running.lock`. Temporary job directories are removed only after verifying their location.
+
+After a successful push, the exact commit is fast-forwarded into the original checkout when safe. If local work changed meanwhile, it is preserved and the script explains that manual synchronization is needed. Deployment failure or timeout is reported separately from a successful push; inspect Actions before retrying. The local machine must be running and online when publishing.
+
+`content/paper-map/reading-links.json` independently maps paper identifiers to organized notes. It is never overwritten by synchronization; mappings for hidden papers remain available if republished. Raw notes never acquire a reading link from their reading-stage label alone. Map changes do not create or rewrite full Notes articles.
+
+### Tests and historical imports
+
+Run `node --test scripts/import-paper-map.test.mjs scripts/paper-map.test.mjs scripts/map-sync.test.mjs` after building. Tests use generated fixtures and actual record counts, so adding papers does not require changing fixed sample assertions.
+
+The old `npm run import:map -- <source-checkout> --commit <source-sha>` command remains available for deliberate historical imports. It includes the old full-note format and is not part of one-click publication. Do not use it for the daily Obsidian workflow.
 
 ## Commit and publish
 

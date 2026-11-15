@@ -11,8 +11,7 @@ const records = papers.map(paper => ({ ...paper, readingUrl: links[paper.slug] |
 const html = renderMapPage({ papers: records, source });
 
 test("only curated reading notes get a link, independent of reading stage", () => {
-  assert.equal((html.match(/class="map-note-link"/g) || []).length, Object.keys(links).length);
-  assert(html.includes(`href="${links.wu2024mccsa}"`));
+  assert.equal((html.match(/class="map-note-link"/g) || []).length, records.filter(paper => paper.readingUrl).length);
   const withoutCurated = renderMapPage({ papers, source });
   assert(!withoutCurated.includes('class="map-note-link"'));
   for (const paper of papers) assert(!html.includes(`href="./${paper.slug}/"`));
