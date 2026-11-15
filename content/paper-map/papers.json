@@ -1,100 +1,47 @@
 {
   "source": {
-    "repository": "https://github.com/kugaichen/paper-reading-map",
-    "commit": "d2d140185906e25bf013759b143f8364f8b1cde9",
-    "noteDirectory": "obsidian/001_Paper_note_in",
+    "kind": "obsidian",
+    "schemaVersion": 1,
+    "hashScope": "public-fields",
     "notes": [
       {
-        "file": "obsidian/001_Paper_note_in/@atrebbq.md",
-        "sha256": "7abeab8b8454bc8369595e805f04ca57665d3826d23cfa84dd5c559844101d9a"
+        "file": "@atrebbq.md",
+        "sha256": "277a9b20bb093259613a09e939f18b0d958d4ee4481d85fb8192fe017e84e90e"
       },
       {
-        "file": "obsidian/001_Paper_note_in/@cao2024crux.md",
-        "sha256": "26b861a55aa42ab9e7e10ed9becbc56e3eba104caae1e653227e6d41903fa615"
+        "file": "@cao2024crux.md",
+        "sha256": "8be2b33b9177c93aabebcc83d50fbe3ac5234afc365e9dc562807997e89a40dc"
       },
       {
-        "file": "obsidian/001_Paper_note_in/@liu2021scalable.md",
-        "sha256": "a2afbd5766e196cd0f842d7b85120ed662243575ef8b4a354e20ec46e722b38b"
+        "file": "@liu2021scalable.md",
+        "sha256": "2a0d552b5bf94b5bdd13f0709bbf55fefd54bf99eb0c82ed27682f8da4467cd3"
       },
       {
-        "file": "obsidian/001_Paper_note_in/@liu2023innetwork.md",
-        "sha256": "c632cf874d59863dedae00d69f862cc827da0a1261524c8bff9b6536dd013969"
+        "file": "@liu2023innetwork.md",
+        "sha256": "8408da521ac616627974c12956e67152ea464303aa83bfe51b541b3765141d3e"
       },
       {
-        "file": "obsidian/001_Paper_note_in/@shan2025occamy.md",
-        "sha256": "c7bf995e46854ad0ee0dc245c0ab67d53239e575bbb1f049446ed8da4eb358e3"
+        "file": "@shan2025occamy.md",
+        "sha256": "484b7b8e241e3ce87f04abe6958f016f91eca88d317eccf8cc0df4c4b641f5ef"
       },
       {
-        "file": "obsidian/001_Paper_note_in/@wang2023roar.md",
-        "sha256": "bd801b8efa9a49866cf87324a213964f35dd41bce71240e02647907bf6b67078"
+        "file": "@wang2023roar.md",
+        "sha256": "fcb3fa07038022bc0c5bcaf417edde08d493ce9c98112de8373caa8faf51ec0c"
       },
       {
-        "file": "obsidian/001_Paper_note_in/@wu2024mccsa.md",
-        "sha256": "453b8670ca0dca9349060a3a4e2fb9127640c2cecdb99b303679492551b80fff"
+        "file": "@wu2024mccsa.md",
+        "sha256": "48cd7dd62843e87f1bd01c1ee5f8d803da89791d66aec4411d66b5efd85364fb"
       },
       {
-        "file": "obsidian/001_Paper_note_in/@zhangfast.md",
-        "sha256": "f593deff8da347d951ba9246818af11617461a388efc8d27e89535ab76d66fe0"
+        "file": "@zhangfast.md",
+        "sha256": "3cfdbca1eb2574c7725add2c5880404c65015081ea8c59ffe20fa365e4712f49"
       },
       {
-        "file": "obsidian/001_Paper_note_in/@zhao2025insights.md",
-        "sha256": "acaf1475ce428bc60424ccdfa8275eeefc54d8428970db566c7244d6ad37b2be"
+        "file": "@zhao2025insights.md",
+        "sha256": "0688df5dc2f4e0182175c062eff8408b8a5a25f0bc241a0dd5b26577cddd8e3b"
       }
     ],
-    "assets": [
-      {
-        "source": "obsidian/001_Paper_note_in/paper_figure_attachments/fig_atrebbq/image-4-x42-y60.png",
-        "file": "images/fig_atrebbq/image-4-x42-y60.png",
-        "sha256": "744e065f653aff763d3fdc48bddaf2efd0f5f4fd8f7c9e2eb0bcbea061cc9587"
-      },
-      {
-        "source": "obsidian/001_Paper_note_in/paper_figure_attachments/fig_liu2021scalable/image-6-x36-y276.png",
-        "file": "images/fig_liu2021scalable/image-6-x36-y276.png",
-        "sha256": "23988404648001fa3213fbe0d3fd2946568aa462a30007e2ac8e5398e511f4ca"
-      },
-      {
-        "source": "obsidian/001_Paper_note_in/paper_figure_attachments/fig_shan2025occamy/image-2-x25-y57.png",
-        "file": "images/fig_shan2025occamy/image-2-x25-y57.png",
-        "sha256": "f5dc87c4dc58766a94d005ec547b3216d08149e8a0c9ba566f5dd4f8b47fe20b"
-      },
-      {
-        "source": "obsidian/001_Paper_note_in/paper_figure_attachments/fig_shan2025occamy/image-2-x311-y562.png",
-        "file": "images/fig_shan2025occamy/image-2-x311-y562.png",
-        "sha256": "d57160e63dec50be9baa9f238a0e95b69f2338ddb299d52a2b979f66dd123f20"
-      },
-      {
-        "source": "obsidian/001_Paper_note_in/paper_figure_attachments/fig_shan2025occamy/image-4-x44-y53.png",
-        "file": "images/fig_shan2025occamy/image-4-x44-y53.png",
-        "sha256": "b54c75f1e8964a9050bcfa8301ae6be13fabfa464d9e31bcaf950be484af5954"
-      },
-      {
-        "source": "obsidian/001_Paper_note_in/paper_figure_attachments/fig_wu2024mccsa/image-10-x33-y461.png",
-        "file": "images/fig_wu2024mccsa/image-10-x33-y461.png",
-        "sha256": "4910a072587a4e6ee02c3627dba674561441a0f9d3c9f69a857d4f33615f4d68"
-      },
-      {
-        "source": "obsidian/001_Paper_note_in/paper_figure_attachments/fig_wu2024mccsa/image-11-x31-y607.png",
-        "file": "images/fig_wu2024mccsa/image-11-x31-y607.png",
-        "sha256": "11b6dd55c51d609eb4ca0a5c8565365f8f61fd6546df245e00933131a1ab628a"
-      },
-      {
-        "source": "obsidian/001_Paper_note_in/paper_figure_attachments/fig_wu2024mccsa/image-8-x305-y455.png",
-        "file": "images/fig_wu2024mccsa/image-8-x305-y455.png",
-        "sha256": "ef9eaaf40f9b26eaec62ce67df68960cf78bbb402cd8d045e95be9824afeaebc"
-      },
-      {
-        "source": "obsidian/001_Paper_note_in/paper_figure_attachments/fig_wu2024mccsa/image-9-x309-y456.png",
-        "file": "images/fig_wu2024mccsa/image-9-x309-y456.png",
-        "sha256": "d2b78e501a9802482b1f75331fb1b1f9cdcbf4b0bf4b599f92a52c9c7401ff07"
-      }
-    ],
-    "transformations": [
-      "Normalize front matter and Obsidian syntax; preserve original reading status.",
-      "Remove private application/file links while retaining annotation page labels.",
-      "Allow only HTTP(S), anchors and migrated image links; escape raw HTML.",
-      "Remove empty template sections; no missing scientific content is invented.",
-      "Unresolved image placeholders are not matched by guesswork; available unreferenced paper images appear in an appendix."
-    ]
+    "assets": []
   },
   "papers": [
     {
@@ -128,7 +75,7 @@
         "已精读"
       ],
       "images": [],
-      "sourcePath": "obsidian/001_Paper_note_in/@zhao2025insights.md",
+      "sourcePath": "@zhao2025insights.md",
       "unresolvedAssets": []
     },
     {
@@ -151,7 +98,7 @@
       "pros": "1.写法非常好，对于bg还有overview的分析和bridge非常流畅；",
       "cons": "1.并没有针对性的设计（粗略看了看好像没有，或者说设计并不是点对点突出",
       "thoughts": "写法值得借鉴，实验没看但是图很充分",
-      "body": "## 一句话总结\n前半部分的写法很好值得学习，后半部分没看；Occamy主要是针对buffer management进行优化，过去都是非抢占式的，而现在随着交换芯片的发展而可以做成抢占式的，所以针对抢占式硬件实现的几点难点做了分析和整体设计（论文里面的BM的分层介绍还不错），前半部分精读笔记：Occamy2025.canvas\n\n---\n\n## 表格关键字段\n**优点 (Pros):**\n1.写法非常好，对于bg还有overview的分析和bridge非常流畅；\n\n**缺点 (Cons):**\n1.并没有针对性的设计（粗略看了看好像没有，或者说设计并不是点对点突出\n\n**感想 (Thoughts):**\n写法值得借鉴，实验没看但是图很充分\n\n---\n\n## 引用信息\n- **DOI**: [10.48550/arXiv.2501.13570](https://doi.org/10.48550/arXiv.2501.13570)\n\n---\n## Zotero 注释导入\n\n### 新导入的注释 (2026-01-04 22:03)\n\n> **笔记**: #背景/Background\n\n> non-preemptive nature of the current BM p. 1\n\n> **笔记**: #背景/Background\n\n> In such cases, non-preemptive BMs fail to adjust the buffer allocation in time, resulting in anomalous behaviors where packets are reluctantly dropped p. 1\n\n![image-2-x25-y57.png](../images/fig_shan2025occamy/image-2-x25-y57.png)\n\n> **笔记**: #背景/Background\n\n>  p. 2\n\n> **笔记**: #动机/Motivation\n\n> Thus, it is necessary to ask: is it now feasible to support preemptive operations in today’s on-chip shared-memory switch? p. 2\n\n> **笔记**: #贡献/Contribution\n\n> Occamy, a simple preemptive BM that can quickly adjust buffer allocation by actively expelling packets for the over-allocated queues p. 2\n\n> **笔记**: #贡献/Contribution\n\n> Occamy decouples packet expulsion from packet enqueue, keeping enqueue operations simple. p. 2\n\n> **笔记**: #贡献/Contribution\n\n> Occamy expels packets from all over-allocated queues in a round-robin manner, avoiding the prohibitive costs of tracking the longest queue. p. 2\n\n![image-2-x311-y562.png](../images/fig_shan2025occamy/image-2-x311-y562.png)\n\n> **笔记**: 这个图画的可以学习借鉴\n\n>  p. 2\n\n> **笔记**: #背景/Background\n\n> A typical switch chip mainly consists of three parts: Ingress Packet Processing, Traffic Manager (TM), and Egress Packet Processing. p. 3\n\n> **笔记**: #重点/感兴趣的地方\n\n> At the bottom, the cell data memory accommodates the actual packet data, which is divided into equal-sized cells p. 3\n\n> **笔记**: #重点/感兴趣的地方\n\n> Moreover, the cell pointer memory also manages the free cells through a linked list, referred to as free cell pointer list. p. 3\n\n> **笔记**: #重点/感兴趣的地方\n\n> Each packet is associated with a PD, containing the packet metadata (e.g., packet length) and the head(s) of cell pointer list(s). A queue is organized as a linked list of PDs. p. 3\n\n![image-4-x44-y53.png](../images/fig_shan2025occamy/image-4-x44-y53.png)\n\n> **笔记**: #背景/Background\n\n>  p. 4\n\n> **笔记**: #方法/Method\n\n> Pushout allows a packet to enter into the buffer whenever there is some free space. When the buffer is out of space, Pushout expels a packet from the longest queue to make room for the new arrival packet. p. 4\n\n> **笔记**: #问题/研究现状/Gap\n\n> Thus, accepting a packet may require an extra read operation2. This was unacceptable at that time because memory bandwidth was the key limiting factor of the forwarding speed for a shared-memory switch p. 4\n\n> **笔记**: #问题/研究现状/Gap\n\n> Consequently, the memory bandwidth was a bottleneck and memory access was at the critical path in a high-speed shared-memory switch. There is little space for buffer management to consume memory bandwidth. p. 4\n\n> **笔记**: #问题/研究现状/Gap\n\n> enqueuing a packet may require to dequeue and drop a packet from another queue. p. 4\n\n> **笔记**: #问题/研究现状/Gap\n\n> Pushout requires extra buffer for each queue to accommodate the waiting packet. Moreover, all enqueue operations should be paused. p. 4\n\n> **笔记**: #问题/研究现状/Gap\n\n> non-preemptive BMs to suffer from the buffer choking problem p. 5\n\n> **笔记**: #值得学习的写法/写作参考\n\n> In this part, we argue that the limitation of bandwidth (i.e., Difficulty 1) is less critical with the current buffer architecture, p. 6\n\n> **笔记**: #值得学习的写法/写作参考\n\n> which opens up opportunities to innovate preemptive BMs by overcoming Difficulty 2 and Difficulty 3. p. 6\n\n> **笔记**: #方法/Method\n\n> Occamy makes the admission and expulsion mutually independent p. 7\n\n> **笔记**: #问题/研究现状/Gap\n\n> As the enqueue operations do not wait, any arriving packet is dropped once the buffer is full. p. 7\n\n> **笔记**: #方法/Method\n\n> Occamy only needs to reserve a small fraction of free buffer, as it can utilize head drop to quickly expel the over-allocated buffer. p. 7\n\n> **笔记**: #背景/Background\n\n> For example, with α = 8, DT allows a queue to occupy 88.9% of the buffer. p. 7",
+      "body": "",
       "paperUrl": "https://doi.org/10.48550/arXiv.2501.13570",
       "authors": [
         "Danfeng Shan"
@@ -160,21 +107,8 @@
         "FPGA",
         "硬件实现"
       ],
-      "images": [
-        {
-          "url": "../images/fig_shan2025occamy/image-2-x25-y57.png",
-          "alt": "image-2-x25-y57.png"
-        },
-        {
-          "url": "../images/fig_shan2025occamy/image-2-x311-y562.png",
-          "alt": "image-2-x311-y562.png"
-        },
-        {
-          "url": "../images/fig_shan2025occamy/image-4-x44-y53.png",
-          "alt": "image-4-x44-y53.png"
-        }
-      ],
-      "sourcePath": "obsidian/001_Paper_note_in/@shan2025occamy.md",
+      "images": [],
+      "sourcePath": "@shan2025occamy.md",
       "unresolvedAssets": [
         {
           "kind": "unresolved-note",
@@ -203,7 +137,7 @@
       "pros": "1.做了硬件设计分析和实现；2.针对fpga流水线中数据/控制冲突采用了预测/图着色设计，解决问题；3.针对流水线深度过深可能造成的优先级存取误差的问题，设计了PIFO在流水线之前保证最高优先级在cache中会被最先取出；4.网络和IC设计的结合，写法可以借鉴",
       "cons": "1.感觉设计都是硬件中的常规设计，虽然问题是fpga流水线中的通病问题；2.在图着色处理前后时候的dequeue出最高优先级的时候tail/head的变化不会造成优先级出顺序出错吗？还是说不用考虑相同优先级下的出顺序；3.对于设计中的分层思想对检测冲突的意义我还没get到在哪，感觉是为了写paper才写上去的",
       "thoughts": "网络和IC设计的结合考虑，但是设计我认为不出擦，papar的写法很好，可能唯一出彩的地方就是针对流水线过深加入PIFO来保证最高优先级输出的问题（考虑的是特殊情况，但是做了设计了解决，这个思路很好",
-      "body": "## 一句话总结\n考虑了网络中的包优先级出的问题，针对网络包出做了fpga流水化实现，针对其中的数据/控制输出做了针对性的常规化处理（这里我认为出彩点不高），针对高优先级包进入流水线因为深度来带的延迟出包问题引入了PIFO，这个设计我认为不错；精读笔记：BBQ2024Hugo.canvas\n\n---\n\n## 表格关键字段\n**优点 (Pros):**\n1.做了硬件设计分析和实现；2.针对fpga流水线中数据/控制冲突采用了预测/图着色设计，解决问题；3.针对流水线深度过深可能造成的优先级存取误差的问题，设计了PIFO在流水线之前保证最高优先级在cache中会被最先取出；4.网络和IC设计的结合，写法可以借鉴\n\n**缺点 (Cons):**\n1.感觉设计都是硬件中的常规设计，虽然问题是fpga流水线中的通病问题；2.在图着色处理前后时候的dequeue出最高优先级的时候tail/head的变化不会造成优先级出顺序出错吗？还是说不用考虑相同优先级下的出顺序；3.对于设计中的分层思想对检测冲突的意义我还没get到在哪，感觉是为了写paper才写上去的\n\n**感想 (Thoughts):**\n网络和IC设计的结合考虑，但是设计我认为不出擦，papar的写法很好，可能唯一出彩的地方就是针对流水线过深加入PIFO来保证最高优先级输出的问题（考虑的是特殊情况，但是做了设计了解决，这个思路很好\n\n---\n\n## 详细笔记\n### 关键点 (Key Points)\n- 精读文章：BBQ2024Hugo.canvas\n\n## Zotero 注释导入\n\n### 新导入的注释 (2025-12-31 17:19)\n\n> **笔记**: #背景/Background\n\n> multi-tenant cloud settings p. 1\n\n> **笔记**: #背景/Background\n\n> packet scheduling in switches and programmable hardware. p. 1\n\n> **笔记**: #问题/研究现状/Gap\n\n> either do not scale to the number of elements required by these devices or fail to deliver good throughput, p. 1\n\n> **笔记**: #背景/Background\n\n> Our key insight is to leverage a scheduling primitive used previously in software – called Hierarchical Find First Set – and port this to a highly pipeline-parallel hardware design. p. 1\n\n> **笔记**: #贡献/Contribution\n\n> hundreds of thousands of concurrent flows while guaranteeing 100 Gbps line rate (148.8 Mpps) on FPGAs and 1 Tbps (1,488 Mpps) line rate on ASICs. p. 1\n\n> **笔记**: #背景/Background\n\n> Packet scheduling, the problem of deciding what order and/or time network packets ought to be served or transmitted, p. 1\n\n> **笔记**: #背景/Background\n\n> is a priority queue data-structure, which allows the scheduler to map packets’ relative order (or scheduling time) to unique priorities, sort them, and subsequently extract the highest-priority item (i.e., the next packet to schedule) from the queue. p. 1\n\n> **笔记**: #背景/Background\n\n> The key problem is the complexity associated with implementing a fast, scalable, and generic priority queue in hardware. p. 1\n\n> **笔记**: #问题/研究现状/Gap\n\n> many of these solutions give up logical partitioning, a key feature of PIFO that is essential for practical switch deployment. For instance, the state-of-the-art priority queue design, BMW-Tree [47], would require 1,056 replicas in order to support a 32 × 400 Gbps output-queued switch p. 1\n\n> **笔记**: #贡献/Contribution\n\n> which guarantees constant worst-case time complexity for standard heap operations p. 2\n\n> **笔记**: #问题/研究现状/Gap\n\n> avoiding data hazards (parallel reads and writes to the same data) and correctness. p. 2\n\n> **笔记**: #重点/感兴趣的地方\n\n> parallel access to shared data without sacrificing performance. p. 2\n\n> **笔记**: #背景/Background\n\n> Unfortunately, existing solutions for programmable packet scheduling in hardware fail to meet the requirements for both state-of-the-art NICs and switches. p. 2\n\n![image-4-x42-y60.png](../images/fig_atrebbq/image-4-x42-y60.png)\n\n> **笔记**: #写作参考\n\n>  p. 4\n\n> **笔记**: #值得学习的写法/写作参考\n\n> circumvent the performance-scalability barrier: p. 4\n\n> **笔记**: #值得学习的写法/写作参考\n\n> we are motivated by prior work’s observation p. 4\n\n> **笔记**: #值得学习的写法/写作参考\n\n> In what follows, we describe the design of a highly scalable and performant priority queue exploring this tradeoff p. 4\n\n> **笔记**: #背景/Background\n\n> (1) scalability, the maximum number of concurrent flows that the queue can support, (2) performance, the maximum steady-state packet rate that the queue can sustain, and (3) logical partitioning, the ability to multiplex several logical queues atop a single physical queue. p. 4\n\n> **笔记**: #背景/Background\n\n> an IPQ requires elements to map to a finite set of integer priorities, called its priority span p. 4\n\n> **笔记**: #方法/Method\n\n> In BBQ, PBs are implemented as doubly-linked lists of QEs p. 5\n\n> **笔记**: #值得学习的写法/写作参考\n\n> Recall that we sought out to build BBQ with three key goals in mind: scalability, performance, and logical partitioning. In this section, we describe how BBQ meets these goals, and the challenges the underlying hardware architecture must address to achieve them. p. 5\n\n> **笔记**: #重点/感兴趣的地方\n\n> fmax or the maximum frequency that the queue operates at, which is dictated by its critical path (i.e., the worst-case combinational delay in the hardware circuit) p. 5\n\n> **笔记**: #重点/感兴趣的地方\n\n> (C2) the number of operations that can be issued every cycle. Given the logical complexity of the queue operations (i.e., ENQUEUE or DEQUEUE), p. 5\n\n> **笔记**: #重点/感兴趣的地方\n\n> multiple stages may simultaneously be active at the same time, p. 6\n\n> **笔记**: #贡献/Contribution\n\n> we can, in fact, achieve fully-pipelined execution (i.e., guaranteed throughput of 1 operation per cycle) without compromising on the maximum clock frequency. p. 6\n\n> **笔记**: #贡献/Contribution\n\n> The idea is to treat the bitmap tree as a collection of n disjoint subtrees, each of which maps to an independent BBQ. p. 6\n\n> **笔记**: #贡献/Contribution\n\n> we use a deep pipeline where individual stages are designed to do both little and roughly equal amounts of work. p. 6\n\n> **笔记**: #贡献/Contribution\n\n> thereby achieving its maximum rate of 1 op/cycle p. 7\n\n> **笔记**: #贡献/Contribution\n\n> stall-free architecture p. 7\n\n> **笔记**: #方法/Method\n\n> Instead, StOCs allow us to divide the BBQ pipeline into independent pipeline hazard regions (PHRs) mapping to different levels of the bitmap tree, as shown in Table 2. When exiting a PHR, the outcome of every operation (either an ENQUEUE or a DEQUEUE) is committed to the StOC. This has two implications: (1) two operations can only be conflicted (i.e., have data or control dependencies between them) if they are in a PHR at the same time, and (2) conflicts are limited to intra-PHR state (e.g., the bitmap or StOC data at that tree level). As a result, we only have to address intra-PHR hazards (i.e., dependencies between active operations in the same PHR), which are far more localized – and therefore more tractable – than hazards spanning the entire pipeline. We characterize our implementation of StOCs in detail in Appendix B. p. 7\n\n> **笔记**: #贡献/Contribution\n\n> is to perform write forwarding from a later pipeline stage to its predecessors when a read-after-write conflict occurs. p. 7\n\n> **笔记**: #问题/研究现状/Gap\n\n> However, consider what happens when two back-to-back DEQUEUE operations (say, OPA and OPB, issued in that order, respectively) land at the same priority bucket. At Stage 9, OPB is waiting on completion of the read addressed by PB.TAIL available on the previous cycle. However, OPA, now at Stage 10, modifies the TAIL pointer, causing the read issued by OPB (for QEDATA and QEPREV) to become stale. Unfortunately, write-forwarding does not help here because the stale variable (PB.TAIL) is being used to address other state, creating a control hazard. p. 9",
+      "body": "",
       "paperUrl": "",
       "authors": [
         "Nirav Atre"
@@ -213,20 +147,11 @@
         "FPGA",
         "优先级队列"
       ],
-      "images": [
-        {
-          "url": "../images/fig_atrebbq/image-4-x42-y60.png",
-          "alt": "image-4-x42-y60.png"
-        }
-      ],
-      "sourcePath": "obsidian/001_Paper_note_in/@atrebbq.md",
+      "images": [],
+      "sourcePath": "@atrebbq.md",
       "unresolvedAssets": [
         {
           "kind": "unresolved-note",
-          "target": "BBQ2024Hugo.canvas"
-        },
-        {
-          "kind": "unresolved-attachment",
           "target": "BBQ2024Hugo.canvas"
         }
       ]
@@ -250,7 +175,7 @@
       "pros": "1.内存开销减小；2.算法更简洁；3.做了实际测试",
       "cons": "",
       "thoughts": "",
-      "body": "## 表格关键字段\n**优点 (Pros):**\n1.内存开销减小；2.算法更简洁；3.做了实际测试\n\n---\n\n## 引用信息\n- **DOI**: [10.1145/3651890.3672239](https://doi.org/10.1145/3651890.3672239)\n- **期刊/会议**: Proceedings of the ACM SIGCOMM 2024 Conference\n\n---\n## Zotero 注释导入\n\n### 新导入的注释 (2025-12-28 13:27)\n\n  \n\n> **笔记**: #重点/感兴趣的地方\n\n> communication contention p. 1\n\n> **笔记**: #问题/研究现状/Gap\n\n> nfluences the overall GPU computation utilization, resulting in the low efficiency of the training cluster. p. 1\n\n> **笔记**: #方法/Method\n\n> GPU intensity-aware communication scheduling p. 1\n\n> **笔记**: #实验/Experiment\n\n> Our 96-GPU testbed experiments show that Crux improves 8.3% to 14.8% GPU computation utilization p. 1\n\n> **笔记**: #实验/Experiment\n\n> Crux increases GPU computation utilization by up to 23% compared with alternatives including Sincronia, TACCL, and CASSINI. p. 1\n\n> **笔记**: #重点/感兴趣的地方\n\n> As a production DLT service provider, our goal is to maximize GPU computation utilization (or GPU utilization for short) of a GPU cluster, p. 1\n\n> **笔记**: #问题/研究现状/Gap\n\n> A 9.5% decrease in GPU utilization means that 95 out of a 1,000-GPU cluster are wasted, which translates to millions of dollars. p. 1\n\n> **笔记**: #问题/研究现状/Gap\n\n> communication contention. p. 1\n\n> **笔记**: #值得学习的写法/写作参考\n\n> Crux introduces the concept of GPU intensity as a measure of a job’s impact on GPU utilization. Using GPU intensity, Crux selects paths and assigns priorities for different jobs to mitigate communication contention. We make the following contributions. p. 2\n\n> **笔记**: #问题/研究现状/Gap\n\n> 36.3% of DLT jobs may experience communication contention with other jobs p. 2\n\n> **笔记**: #值得学习的写法/写作参考\n\n> We transform the challenge of maximizing GPU utilization, which is an NP-Complete (NPC) problem, into a GPU intensity-aware communication scheduling problem p. 2\n\n> **笔记**: #贡献/Contribution\n\n> Crux improves GPU utilization by 5% to 23% p. 2\n\n> **笔记**: #值得学习的写法/写作参考\n\n> This section first describes the background of multi-tenant DLT clusters (§2.1). Then, §2.2 shows the popularity of inter-job communication contention in the in-production cluster, illustrating how it degrades GPU utilization and training throughput. §2.3 introduces why using GPU utilization as the goal. §2.4 presents our motivation to design an inter-job communication scheduler. p. 2\n\n> **笔记**: #重点/感兴趣的地方\n\n> Communication traffic of a DLT job usually needs to traverse NVLinks, PCIe links, and network links. p. 2\n\n> **笔记**: #重点/感兴趣的地方\n\n> Figure 4 shows that over 10% of jobs (belonging to GPT variant models) occupy a minimum of 128 GPUs, with the largest job consuming up to 512 GPUs. p. 2\n\n> **笔记**: #重点/感兴趣的地方\n\n> the number of concurrent jobs exceeds 30, occupying 1,000+ GPUs. p. 3\n\n> **笔记**: #问题/研究现状/Gap\n\n> Only a minority of the contention occurs on intra-host PCIe links (as shown in Figure 3(b)), which results from resource fragmentation caused by the job scheduler’s GPU allocation policies. p. 3\n\n> **笔记**: #问题/研究现状/Gap\n\n> Most contention occurs on network forwarding paths (as shown in Figure 3(a)). This is because network switches typically use Equal Cost Multi-Path (ECMP) -based forwarding by default, which inevitably leads to hash collisions and hence network link contention. p. 3\n\n> **笔记**: #实验/Experiment\n\n> As shown in Figure 7, compared with executing GPT alone, when we launch BERT together, GPT’s iteration time increases by 11.0%, from 1.53s to 1.70s during contention. The throughput of GPT and BERT reduces by 9.9% and 7.7%, respectively, which results in 9.5% reduction in GPU utilization. p. 3\n\n> **笔记**: #值得学习的写法/写作参考\n\n> The overall GPU utilization, therefore, is the most important performance metric for our GPU cluster, which should be optimized. p. 3\n\n> **笔记**: #重点/感兴趣的地方\n\n> Jobs with higher GPU workload usually have a greater impact on the overall GPU utilization, p. 4\n\n> **笔记**: #方法/Method\n\n> and thus should be scheduled with higher priorities. p. 4\n\n> **笔记**: #值得学习的写法/写作参考\n\n> This section presents our key methodology: maximizing GPU utilization is equivalent to scheduling more data flow of GPU-intensive DLT jobs in the network (§3.1 and §3.2). Based on this methodology, §3.3 presents the Crux’s system overview. p. 4\n\n> **笔记**: #方法/Method\n\n> Our goal is thus to maximize UT , by carefully scheduling the data flow of each DLT job p. 4\n\n> **笔记**: #重点/感兴趣的地方\n\n> job j is always able to do Wj computation after t j communication p. 4\n\n> **笔记**: #重点/感兴趣的地方\n\n> Based on the above, a job with higher GPU intensity is more important in communication scheduling. p. 5\n\n> **笔记**: #重点/感兴趣的地方\n\n> If we consider the bandwidth of all other links to be infinite, since the bandwidth of the bottleneck link remains unchanged, the communication performance of each job remains the same. p. 5\n\n> **笔记**: #重点/感兴趣的地方\n\n> prioritize GPU-intensive jobs while making full utilization of the GPU cluster network. p. 5\n\n> **笔记**: #问题/研究现状/Gap\n\n> Because NICs  and switches support limited priority levels (e.g., no more than 8, which is much less than the number of jobs p. 5\n\n> **笔记**: #问题/研究现状/Gap\n\n> resulting in multiple jobs being mapped to the same level. This compression unavoidably leads to performance loss. p. 5\n\n> **笔记**: #重点/感兴趣的地方\n\n> As the number of concurrent jobs increases, hash collision is unavoidable. Consequently, careful path selection becomes critical to mitigate communication contention. p. 5\n\n> **笔记**: #贡献/Contribution\n\n> Consequently, the main challenge in path selection is to avoid communication contention between high-intensity jobs. p. 5\n\n> **笔记**: #重点/感兴趣的地方\n\n> we should always assign high priorities to GPU-intensive jobs p. 6\n\n> **笔记**: #问题/研究现状/Gap\n\n> lead to uneven network overload in time-dimension p. 6\n\n> **笔记**: #问题/研究现状/Gap\n\n> (e.g., sometimes there are multiple jobs contending for the network, and sometimes the network is idle for a while) p. 6\n\n> **笔记**: #重点/感兴趣的地方\n\n> This is because prioritizing a shorter-iteration job better utilizes the bandwidth to transmit more data, improving overall GPU utilization p. 6\n\n> **笔记**: #重点/感兴趣的地方\n\n> we assume a job starts communication when it finishes 50% computation of one iteration p. 6\n\n> **笔记**: #重点/感兴趣的地方\n\n> his is because communication in Job 1 can be fully overlapped by its computation p. 6\n\n> **笔记**: #重点/感兴趣的地方\n\n> Some of these levels are already reserved for dedicated usages (e.g., TCP traffic, instruction transmission, and proactive network diagnosis). p. 6\n\n> **笔记**: #重点/感兴趣的地方\n\n> CD runs as a daemon process, collecting information and making communication scheduling decisions. CT executes the scheduling decisions. p. 8\n\n> **笔记**: #贡献/Contribution\n\n> Crux only costs &lt;0.01% network bandwidth for these information synchronizations and scheduling decisions. In communication scheduling, Crux requires information p. 8\n\n> **笔记**: #重点/感兴趣的地方\n\n> source port for each candidate path. To achieve this, we can send probing packets with varied source ports until all candidate paths can be reached. p. 9\n\n> **笔记**: #值得学习的写法/写作参考\n\n> In this section, we show that:  • In a 96-GPU testbed, Crux improves GPU utilization by up to 14.8%, and reduces up to 33% job completion time (JCT) for GPUintensive jobs.  • In the 2,000-GPU production trace-based simulation, Crux improves GPU utilization by 4% to 23% compared with state-of-thearts under various network architectures.  • As a communication scheduler, Crux is compatible with stateof-the-art job schedulers, and further improves GPU utilization and DLT performance by 11% to 23%. p. 9\n\n> **笔记**: #实验/Experiment\n\n> overall GPU utilization p. 10\n\n> **笔记**: #实验/Experiment\n\n> evaluate the end-to-end training performance p. 10\n\n> **笔记**: #实验/Experiment\n\n> Since GPT is more important than BERT, this reasonable trade-off significantly improves the overall GPU utilization. p. 10\n\n> **笔记**: #值得学习的写法/写作参考\n\n> Dark color represents the data flow of jobs with higher GPU intensity and light color represents data flow of jobs with low GPU intensity. p. 10\n\n> **笔记**: #实验/Experiment\n\n> We find that the GPU intensity distribution of Crux-PA has more dark colors, since Crux’s priority assignment (§4.2) tries to prioritize GPUintensive jobs during communication contention. p. 10\n\n> **笔记**: #实验/Experiment\n\n> first day of the trace, the baselines’ data flow distribution is generally in light color, and Crux’s color is much darker, corresponding to 26%, 14%, and 5% average GPU utilization improvement. p. 11\n\n> **笔记**: #实验/Experiment\n\n> Focusing on the dashed rounded rectangles in Figures 24(d) and 24(e), the increase in the non-white area brings a 97% increase in network utilization. p. 11\n\n> **笔记**: #问题/研究现状/Gap\n\n> there is still a gap between our algorithm (§4) to the optimal p. 11\n\n> **笔记**: #重点/感兴趣的地方\n\n> Jobs with less overlap between computation and communication are usually much more sensitive to communication latency p. 11",
+      "body": "",
       "paperUrl": "https://doi.org/10.1145/3651890.3672239",
       "authors": [
         "Jiamin Cao"
@@ -262,7 +187,7 @@
         "已精读"
       ],
       "images": [],
-      "sourcePath": "obsidian/001_Paper_note_in/@cao2024crux.md",
+      "sourcePath": "@cao2024crux.md",
       "unresolvedAssets": []
     },
     {
@@ -285,7 +210,7 @@
       "pros": "1.问题定义非常好，不是泛泛说lock manager慢，而是明确指出现代系统里真正拖后腿的是grant time，并用实验把这个问题先钉死，再引出方法，写法很值得学；2.核心insight很漂亮：grant decision 只依赖固定大小 metadata，而 holders/ waiters维护依赖可变大 metadata，因此前者适合放到交换机，后者适合留在服务器，这个拆分非常自然，也很有系统味道；3.设计完整度很高，不只是提出一个 idea，还把协议流程、agent 迁移、网络异常处理、correctness、交换机 pipeline 实现都补全了，属于能真正落地的系统设计；4.实验很扎实，既有microbenchmark，也有 TATP、TPC-C、动态 workload 和真实应用 mobile banking，论证链条比较完整。",
       "cons": "1.它不以高可用为核心目标，论文也明确说不像 Zookeeper、Chubby 那类可靠但粗粒度的协调服务；availability 需要额外结合已有的复制方案（Zookeeper、Chubby 更像“稳妥的调度中心”。哪怕慢一点，也要尽量保证服务一直在线、状态不丢、故障后能继续对外提供协调能力。FISSLOCK 更像“极致加速的锁通道”。  它的重点是把锁授予这条关键路径压到微秒级，所以把很多设计资源都放在了交换机卸载、协议拆分、低延迟处理上。）；2.这篇文章更适合“锁请求高频、任务本身很短、对尾延迟敏感”的场景；如果本身就是粗粒度协调，收益未必会像文中这么明显；",
       "thoughts": "这篇paper先用数据说明旧方法的问题到底卡在哪，再提炼出一个很简洁的结构性 insight，最后围绕这个 insight 做协议、实现和实验闭环。lock fission 这个点我觉得很漂亮，本质上是在重划系统职责边界：把真正必须同步、必须快的最小闭环抽到交换机上，把复杂但不必阻塞关键路径的部分留给服务器。这种“顺着硬件特性重构系统”的思路，对做在网计算、交换机卸载、甚至存算分工类工作都很有启发",
-      "body": "## 一句话总结\n现代分布式内存系统里很多任务本身已经是微秒级了，但锁授予时间还是 10–100 微秒，反而成了瓶颈；作者提出 lock fission，把锁管理拆成“交换机上的同步授锁决策”和“服务器上的异步参与者维护”，从而只用很小的交换机状态就支持百万级锁，并显著降低 grant time、提高吞吐。\n\n---\n\n## 表格关键字段\n**优点 (Pros):**\n1.问题定义非常好，不是泛泛说lock manager慢，而是明确指出现代系统里真正拖后腿的是grant time，并用实验把这个问题先钉死，再引出方法，写法很值得学；2.核心insight很漂亮：grant decision 只依赖固定大小 metadata，而 holders/ waiters维护依赖可变大 metadata，因此前者适合放到交换机，后者适合留在服务器，这个拆分非常自然，也很有系统味道；3.设计完整度很高，不只是提出一个 idea，还把协议流程、agent 迁移、网络异常处理、correctness、交换机 pipeline 实现都补全了，属于能真正落地的系统设计；4.实验很扎实，既有microbenchmark，也有 TATP、TPC-C、动态 workload 和真实应用 mobile banking，论证链条比较完整。\n\n**缺点 (Cons):**\n1.它不以高可用为核心目标，论文也明确说不像 Zookeeper、Chubby 那类可靠但粗粒度的协调服务；availability 需要额外结合已有的复制方案（Zookeeper、Chubby 更像“稳妥的调度中心”。哪怕慢一点，也要尽量保证服务一直在线、状态不丢、故障后能继续对外提供协调能力。FISSLOCK 更像“极致加速的锁通道”。  它的重点是把锁授予这条关键路径压到微秒级，所以把很多设计资源都放在了交换机卸载、协议拆分、低延迟处理上。）；2.这篇文章更适合“锁请求高频、任务本身很短、对尾延迟敏感”的场景；如果本身就是粗粒度协调，收益未必会像文中这么明显；\n\n**感想 (Thoughts):**\n这篇paper先用数据说明旧方法的问题到底卡在哪，再提炼出一个很简洁的结构性 insight，最后围绕这个 insight 做协议、实现和实验闭环。lock fission 这个点我觉得很漂亮，本质上是在重划系统职责边界：把真正必须同步、必须快的最小闭环抽到交换机上，把复杂但不必阻塞关键路径的部分留给服务器。这种“顺着硬件特性重构系统”的思路，对做在网计算、交换机卸载、甚至存算分工类工作都很有启发\n\n---\n\n## Zotero 注释导入\n\n### 新导入的注释 (2026-03-31 15:59)\n\n> **笔记**: #重点/感兴趣的地方\n\n> This section describes the lock fission protocol implemented by FISSLOCK. p. 255",
+      "body": "",
       "paperUrl": "",
       "authors": [
         "Hanze Zhang"
@@ -296,7 +221,7 @@
         "硬件实现"
       ],
       "images": [],
-      "sourcePath": "obsidian/001_Paper_note_in/@zhangfast.md",
+      "sourcePath": "@zhangfast.md",
       "unresolvedAssets": []
     },
     {
@@ -320,7 +245,7 @@
       "pros": "1.论文的introduction和desgin的细节部分引入的写法非常好，值得学习；2.论文的故事讲的很完整也很立得住，针对service的必要性讲的很流畅，可以进一步学习；3.论文实验部分的解释和场景构造是合理的，也是我缺乏的，值得学习",
       "cons": "1.论文对于实现细节部分的图表阐述还是太少，文字描述太抽象，不易理解；2.论文的实验部分看起来更像仿真和模拟实验，并不一定在真实场景下立得住",
       "thoughts": "论文的故事性值得学习，实验和论文的细节图表阐述需要进一步提升",
-      "body": "## 一句话总结\n把多租户云中的 collective communication 从租户应用里拿出来，交给云侧服务 MCCS 统一实现；这样做是因为租户看不到真实拓扑和共享网络状态，导致现有库式方案很难选对算法、路径和优先级；这么做的好处是能把拓扑感知、运行时重配置、QoS 和路径工程统一起来，带来最高 2.4× 的 testbed 提升和约 3.4× 的大规模仿真收益；精读笔记：[https://zhuanlan.zhihu.com/p/2028048766989612000](https://zhuanlan.zhihu.com/p/2028048766989612000)\n\n---\n\n## 表格关键字段\n**优点 (Pros):**\n1.论文的introduction和desgin的细节部分引入的写法非常好，值得学习；2.论文的故事讲的很完整也很立得住，针对service的必要性讲的很流畅，可以进一步学习；3.论文实验部分的解释和场景构造是合理的，也是我缺乏的，值得学习\n\n**缺点 (Cons):**\n1.论文对于实现细节部分的图表阐述还是太少，文字描述太抽象，不易理解；2.论文的实验部分看起来更像仿真和模拟实验，并不一定在真实场景下立得住\n\n**感想 (Thoughts):**\n论文的故事性值得学习，实验和论文的细节图表阐述需要进一步提升\n\n---\n\n## 引用信息\n- **DOI**: [10.1145/3651890.3672252](https://doi.org/10.1145/3651890.3672252)\n- **期刊/会议**: Proceedings of the ACM SIGCOMM 2024 Conference\n\n---\n## Zotero 注释导入\n\n### 新导入的注释 (2026-04-16 15:37)\n\n> **笔记**: #动机/Motivation\n\n> First, choosing the most efficient algorithm requires knowledge of the physical network topology and link utilization, which are not available to cloud tenants. p. 679\n\n> **笔记**: 这里的写法可以借鉴\n #背景/Background\n\n>  p. 680\n\n> **笔记**: #重点/感兴趣的地方\n\n> First, the provider can easily adopt custom, proprietary collective communication approaches without the need for changing existing user applications. Second, the provider can enforce fine-grained quality of service (QoS) policies at the level of collective operations. Third, the provider is no longer forced to choose between providing strong performance or the confidentiality of their proprietary infrastructure. p. 680\n\n> **笔记**: 写法可以借鉴\n\n>  p. 680\n\n> **笔记**: #重点/感兴趣的地方\n\n> enable dynamic reconfiguration of collective implementations at runtime p. 680\n\n> **笔记**: #重点/感兴趣的地方\n\n> This breakdown confirms that data communication constitutes a significant portion of the training time. p. 680\n\n> **笔记**: #重点/感兴趣的地方\n\n> This lack of visibility into the physical topology can lead to suboptimal collective algorithm selection or configuration p. 681\n\n> **笔记**: #重点/感兴趣的地方\n\n> We measure a job’s network overhead using cross-rack ratio, where is the number of cross-rack flows of the collective ring used by the job, p. 681\n\n> **笔记**: #动机/Motivation\n\n> cloud tenants face a significant challenge in selecting an optimal collective communication algorithm due to the lack of visibility into the physical network’s structure. p. 681\n\n> **笔记**: 我认为这里的分析还是挺恰当的，NCCL和MCCS之间的gap凸显出来了，有了这段分析motivation就立得住了，可以学习\n\n>  p. 682\n\n> **笔记**: #方法/Method\n\n> where for each flow we assign it the path that has minimal excess bandwidth demand. p. 685\n\n> **笔记**: #背景/Background\n这个图在一定程度上其实可以解释当前跨机架的ECMP不合适，开销很大\n\n>  p. 686\n\n> **笔记**: #实验/Experiment\n\n> The reason is that for large messages, MCCS’s performance is bottlenecked by the collective communication’s p. 686\n\n> **笔记**: 这个图可以学习一下，类似于在实验中表明使用了多租户以后对于某一项测评性能整体上被提升了\n#背景/Background\n #背景/Background\n\n>  p. 687\n\n> **笔记**: 这里的动态重配置的实验感觉也是仿真模拟 -> 比较简单，灭有说服力\n\n>  p. 687\n\n> **笔记**: #背景/Background\n\n>  p. 687\n\n> **笔记**: #实验/Experiment\n\n> For all setups, MCCS (with FFA) not only achieves the highest aggregated bus bandwidth but also ensures fairness across applications. p. 687\n\n> **笔记**: #背景/Background\n\n>  p. 688\n\n> **笔记**: 这个图体现的是：重要的是PFA对比FFA和PFA + TS这样的区分和定义 + 效果：\n这里对不同策略的定义比较清楚，而且为何如此这样定义阐述的比较明白，同时实验也展示了更细粒度的QoS带来的效果会更好\n\n>  p. 688\n\n> **笔记**: #背景/Background\n\n> We assume an administrator wants to prioritize A over both B and C p. 688\n\n> **笔记**: #背景/Background\n\n> If the administer p. 688\n\n> **笔记**: #背景/Background\n\n> wants to further prioritize B over C without affecting A, flow assignment no longer works no remaining routes are available that we can dedicate B to p. 688\n\n> **笔记**: #背景/Background\n\n> Hence, in this scenario, we apply our time window based traffic scheduling (PFA+TS) to prioritize B. p. 688\n\n> **笔记**: 实验描述这样写才比较好\n #背景/Background\n\n>  p. 689\n\n> **笔记**: #背景/Background\n\n>  p. 689\n\n## 附图\n\n![image-8-x305-y455.png](../images/fig_wu2024mccsa/image-8-x305-y455.png)\n\n![image-9-x309-y456.png](../images/fig_wu2024mccsa/image-9-x309-y456.png)\n\n![image-10-x33-y461.png](../images/fig_wu2024mccsa/image-10-x33-y461.png)\n\n![image-11-x31-y607.png](../images/fig_wu2024mccsa/image-11-x31-y607.png)",
+      "body": "",
       "paperUrl": "https://doi.org/10.1145/3651890.3672252",
       "authors": [
         "Yongji Wu"
@@ -331,31 +256,9 @@
         "SIGCOMM",
         "Communication"
       ],
-      "images": [
-        {
-          "url": "../images/fig_wu2024mccsa/image-10-x33-y461.png",
-          "alt": "image-10-x33-y461.png"
-        },
-        {
-          "url": "../images/fig_wu2024mccsa/image-11-x31-y607.png",
-          "alt": "image-11-x31-y607.png"
-        },
-        {
-          "url": "../images/fig_wu2024mccsa/image-8-x305-y455.png",
-          "alt": "image-8-x305-y455.png"
-        },
-        {
-          "url": "../images/fig_wu2024mccsa/image-9-x309-y456.png",
-          "alt": "image-9-x309-y456.png"
-        }
-      ],
-      "sourcePath": "obsidian/001_Paper_note_in/@wu2024mccsa.md",
-      "unresolvedAssets": [
-        {
-          "kind": "unresolved-attachment",
-          "target": "annotation.imageRelativePath"
-        }
-      ]
+      "images": [],
+      "sourcePath": "@wu2024mccsa.md",
+      "unresolvedAssets": []
     },
     {
       "slug": "liu2023innetwork",
@@ -377,7 +280,7 @@
       "pros": "",
       "cons": "",
       "thoughts": "",
-      "body": "## 引用信息\n- **DOI**: [10.1145/3582016.3582037](https://doi.org/10.1145/3582016.3582037)\n- **期刊/会议**: Proceedings of the 28th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 3\n\n---\n## Zotero 注释导入\n\n### 新导入的注释 (2025-12-28 13:36)\n\n> **笔记**: #贡献/Contribution\n\n> We design a transport-transparent INA primitive named NetReduce for modern multi-rack data centers. p. 1\n\n> **笔记**: #贡献/Contribution\n\n> The switch performs aggregation operations but preserves data transmission connections. p. 1\n\n> **笔记**: #重点/感兴趣的地方\n\n> Connection Lookup Table (CLT) to recover the INA header for non-first packets (©A in Figure 3) p. 6\n\n> **笔记**: #重点/感兴趣的地方\n\n> control the number of in-flight packets not to exceed the aggregator array size p. 6\n\n> **笔记**: #贡献/Contribution\n\n> Instead, NetReduce’s flow control module builds a message-level sliding window to control the in-flight traffic volume. p. 6\n\n> **笔记**: #重点/感兴趣的地方\n\n> communication pattern should take the bandwidth gap between intra- and inter-machines into consideration for better overall throughput. p. 7\n\n> **笔记**: #重点/感兴趣的地方\n\n> In this pattern, the master GPUs could undertake a heavier workload than slave GPUs, causing an imbalanced usage of GPU resources. p. 7\n\n> **笔记**: #重点/感兴趣的地方\n\n> First, each GPU chunks its gradient of size M into n pieces, and all GPUs within a machine perform the reduce-scatter operation p. 8\n\n> **笔记**: #重点/感兴趣的地方\n\n> We conduct a flow-level simulation to understand the impact factors influencing communication time. p. 8\n\n> **笔记**: #值得学习的写法/写作参考\n\n> We simulate a multi-GPU multi-machine cluster with n = 8 and Binter =12.5 GB/s (Ethernet), compare PN with FR and TA, and tune the intra-machine bandwidth Bintra from 15.75 GB/s (16-lane PCIe 3.0) to 100 GB/s (NVLink), total number of GPUs P from 32 to 1024, and per-hop latency on a ring α from 0.1 μs to 100 μs. p. 8\n\n> **笔记**: #问题/研究现状/Gap\n\n> has a ring structure, and the total latency on a ring is decided by the number of hops P (P/n) and the per-hop latency α p. 8\n\n> **笔记**: #值得学习的写法/写作参考\n\n> The implementation of NetReduce consumes small portions of the whole FPGA resources: 10.31% (109025), 7.91% (167554), and 26.27% (993) for LUTs, FlipFlops, and BRAM, respectively. p. 9\n\n> **笔记**: #值得学习的写法/写作参考\n\n> The bitmap, packet buffer, and value in aggregators are implemented as separate arrays — State Record, Header Buffer, Payload Buffer, and Aggregation Value. p. 9\n\n> **笔记**: #实验/Experiment\n\n> The INA accelerator is deployed as an external middlebox attached to a commodity Ethernet switch; both sides spare six ports to connect. p. 9\n\n> **笔记**: #实验/Experiment\n\n> We compare NetReduce with Ring AllReduce, SwitchML, and Tencent AllReduce. Ring AllReduce and Tencent AllReduce are implemented by NCCL-2.4.7, while SwitchML is implemented by using a programming switch equipped with a Tofino chip. We also use a microbenchmark to compare NetReduce, ATP, and SwitchML. p. 10\n\n> **笔记**: #重点/感兴趣的地方\n\n> Parameters. In the experiments, the sliding window size N = 2, each message has 170 packets, and the packet payload carries 1 KB of data. In the experiment, we also tune the parameters of batch size and value precision to observe their impact on the result. p. 10\n\n> **笔记**: #重点/感兴趣的地方\n\n> using float-point number arithmetic for aggregation. p. 10\n\n> **笔记**: #值得学习的写法/写作参考\n\n> the transport transparent design of NetReduce makes it friendly for development and deployment. p. 10\n\n> **笔记**: #贡献/Contribution\n\n> The latency increased by software packetization in ATP and SwitchML even exceeds the latency introduced by two extra hops (between FPGA accelerator and switch) in NetReduce. p. 10\n\n> **笔记**: #问题/研究现状/Gap\n\n> ATP uses internal recirculation to process packets with a larger payload, the recirculation costs 50% switch internal bandwidth; p. 10\n\n> **笔记**: #重点/感兴趣的地方\n\n> NetReduce has full-length Ethernet frames and segmentation is offloaded to RoCE NIC. Third, NetReduce and SwitchML have similar performance on ResNet50. The reason is that ResNet50 is a computation-intensive model, and the communication time improvement from INA is marginal in this case. p. 11\n\n> **笔记**: #值得学习的写法/写作参考\n\n> NetReduce has full-length Ethernet frames and segmentation is offloaded to RoCE NIC. Third, NetReduce and SwitchML have similar performance on ResNet50. The reason is that ResNet50 is a computation-intensive model, and the communication time improvement from INA is marginal in this case. p. 11\n\n> **笔记**: #重点/感兴趣的地方\n\n> and SwitchML RDMA links non-first packets to first packets by using a sequence number as NetReduce does. p. 13",
+      "body": "",
       "paperUrl": "https://doi.org/10.1145/3582016.3582037",
       "authors": [
         "Shuo Liu"
@@ -390,7 +293,7 @@
         "需精读"
       ],
       "images": [],
-      "sourcePath": "obsidian/001_Paper_note_in/@liu2023innetwork.md",
+      "sourcePath": "@liu2023innetwork.md",
       "unresolvedAssets": []
     },
     {
@@ -411,7 +314,7 @@
       "pros": "111",
       "cons": "",
       "thoughts": "",
-      "body": "## 表格关键字段\n**优点 (Pros):**\n111\n\n---\n\n## 引用信息\n- **DOI**: [10.1145/3577193.3593711](https://doi.org/10.1145/3577193.3593711)\n- **期刊/会议**: Proceedings of the 37th International Conference on Supercomputing\n\n---\n## Zotero 注释导入\n\n### 新导入的注释 (2025-12-28 13:36)\n\n> **笔记**: #方法/Method\n\n> Upon aggregation, the results are sent back to the  router input units and then forwarded to the next hop. p. 425\n\n> **笔记**: #方法/Method\n\n> and data is moved between the RNIC  and host memory through the PCIe bu p. 425\n\n> **笔记**: #方法/Method\n\n> a descriptor (as depicted in  Figure 3) is created, followed by data loading and packet generation. p. 425\n\n> **笔记**: #方法/Method\n\n> If a flit is part of packets that need to be aggregated, it will  be routed to a port connected to Roar’s unit. Otherwise it will be p. 425\n\n> **笔记**: #方法/Method\n\n> routed directly to an output port p. 426\n\n> **笔记**: #方法/Method\n\n> first builds a reduction tree, and  each router stores information of its children or parent in the Membership Table. p. 426\n\n> **笔记**: #方法/Method\n\n> by the Working Memory, which  stores the temporary result from previous steps (step 6) p. 426\n\n> **笔记**: #重点/感兴趣的地方\n\n> the packet will not be fetched from  the Rx-Queue and waits to be rescheduled p. 426\n\n> **笔记**: #方法/Method\n\n> Upon receiving a descriptor (step 10), a PFE loads data from  the Working Memory and generates packets. p. 426\n\n> **笔记**: #方法/Method\n\n> The sender and the receiver use Queue Pair  (QP) as connection endpoint p. 426\n\n> **笔记**: #重点/感兴趣的地方\n\n> The dataLen field sets the length of the data to be transferred,  which should not exceed 227 bytes. If the data size exceeds this  value, different descriptors are chained into a list, and jobId can be  used to differentiate between different jobs. p. 426\n\n> **笔记**: #重点/感兴趣的地方\n\n> MPI reduction  operations exclude floating point multiplication and division, which  are computationally expensive arithmetic operations. p. 426",
+      "body": "",
       "paperUrl": "https://doi.org/10.1145/3577193.3593711",
       "authors": [
         "Ruiqi Wang"
@@ -422,7 +325,7 @@
         "未读完"
       ],
       "images": [],
-      "sourcePath": "obsidian/001_Paper_note_in/@wang2023roar.md",
+      "sourcePath": "@wang2023roar.md",
       "unresolvedAssets": []
     },
     {
@@ -430,7 +333,7 @@
       "title": "Scalable Fully Pipelined Hardware Architecture for In-Network Aggregated AllReduce Communication",
       "year": 2021,
       "venue": "Trans",
-      "publicationTitle": "IEEE Transactions on Circuits and Systems I: Regular Papers",
+      "publicationTitle": "IEEE",
       "topics": [
         "reading"
       ],
@@ -442,7 +345,7 @@
       "pros": "",
       "cons": "",
       "thoughts": "",
-      "body": "## 引用信息\n- **DOI**: [10.1109/TCSI.2021.3098841](https://doi.org/10.1109/TCSI.2021.3098841)\n- **期刊/会议**: IEEE Transactions on Circuits and Systems I: Regular Papers\n\n---\n\n## Zotero 注释导入\n\n### 新导入的注释 (2025-12-28 13:23)\n\n  \n\n> **笔记**: #问题/研究现状/Gap\n\n> However, only about half of the maximum bandwidth can be achieved in the optimal condition. p. 4194\n\n> **笔记**: #重点/感兴趣的地方\n\n> a Xilinx Ultrascale FPGA that connects to 8 working servers with 10 Gb/s network adapters, and it is able to scale to more complicated scenarios involving more workers. p. 4194\n\n> **笔记**: #重点/感兴趣的地方\n\n> he expense on AllReduce communication may even dominate the whole train process in typical tasks p. 4194\n\n> **笔记**: #问题/研究现状/Gap\n\n> The architecture of iSwitch cannot avoid the bandwidth loss; p. 4195\n\n> **笔记**: #问题/研究现状/Gap\n\n> SwitchML cannot be fully customized due to the dependence on the programmable switch chip; NetReduce suffers the scalability problem that requires both the commodity network switch and the FPGA. p. 4195\n\n> **笔记**: #重点/感兴趣的地方\n\n> Frames not for aggregations are directly forwarded to the target port according to the destination Media Access Control (MAC) address p. 4195\n\n> **笔记**: #重点/感兴趣的地方\n\n> is divided into 4 stages, which are separated by First-In-First-Outs (FIFOs). p. 4195\n\n> **笔记**: #重点/感兴趣的地方\n\n> The efficient bandwidth in typical node is defined by dividing the AllReduce data size with the time consumption. p. 4195\n\n> **笔记**: #重点/感兴趣的地方\n\n> For the inter-machine connection, network communication via Network Interface Controllers (NICs) is usually employed p. 4195\n\n> **笔记**: #重点/感兴趣的地方\n\n> Tree topology is optimal only if the bandwidth of the internal node is larger than the sum of bandwidth of its child nodes, which is known as the fat-tree topology p. 4196\n\n> **笔记**: #重点/感兴趣的地方\n\n> The propagation delay of AllReduce communication in this tree is 2 logm nτ , and the bandwidth is B  2 , because the All-Reduce communication consists of aggregation and broadcast. p. 4196\n\n> **笔记**: #重点/感兴趣的地方\n\n> The working node unidirectionally sends messages to its successive node p. 4196\n\n> **笔记**: #重点/感兴趣的地方\n\n> 4 parameter sets are in the aggregation process at the same time, and the propagation times for each parameter set is 6. p. 4196\n\n> **笔记**: #问题/研究现状/Gap\n\n> the slowest node restricts the efficient bandwidth of communication. The efficient bandwidth of Ring-AllReduce communication is nBmin  2(n−1) . p. 4196\n\n> **笔记**: #重点/感兴趣的地方\n\n> A network switch is typically employed to support the inter-machine connection [24], as shown in Fig. 4(a), although the switch is not regarded as a communication node in the topology. p. 4196\n\n> **笔记**: #问题/研究现状/Gap\n\n> Since UDP does not aim for high-performance applications, iSwitch suffers several drawbacks, such as: a) CPU is involved in the data offloading; b) complex mechanisms like congestion control are not supported. p. 4197\n\n> **笔记**: #问题/研究现状/Gap\n\n> SwitchML extends the UDP protocol with the retransmission feature that needs the data caching from the worker, which introduces extra latency. p. 4197\n\n> **笔记**: #问题/研究现状/Gap\n\n> The hardware drawback of NetReduce is that the forwarding and aggregation flows are separately processed in a network switch and an FPGA, which restricts the scalability. p. 4197\n\n> **笔记**: #重点/感兴趣的地方\n\n> The switch not only aggregates the aggregation frames, but also forwards other types of frames according to the destination MAC address. p. 4198\n\n> **笔记**: #重点/感兴趣的地方\n\n> In AllReduce-Switch, the in-network aggregation supports OpCodes of “Write First”, “Write Middle”, “Write Last” and “Write Last with Immediate”. p. 4198\n\n> **笔记**: #重点/感兴趣的地方\n\n> In the same flow, QP maintains the same p. 4198\n\n> Instead, the worker only needs to send the previous aggregation frame; p. 4198\n\n> **笔记**: #重点/感兴趣的地方\n\n> Apparently, the processing throughput must be higher than the sum of the bandwidth of all the data flows, so that timing convergence becomes the most crucial problem in the implementation. p. 4198\n\n![image-6-x36-y276.png](../images/fig_liu2021scalable/image-6-x36-y276.png)\n\n> **笔记**: #问题：重点，分析了Netreduce和当前硬件实现的问题所在\n\n>  p. 4199\n\n> **笔记**: #问题/研究现状/Gap\n\n> NetReduce raises harsh requirements on the memory size and speed p. 4199\n\n> **笔记**: #问题/研究现状/Gap\n\n> the memory usage will still be the bottleneck when the port number increases p. 4199\n\n> **笔记**: #问题/研究现状/Gap\n\n> When the memory utilization increases, the congestion is unavoidable. In this case, some critical paths with long delay may appear, which significantly reduces the maximum operation frequency. p. 4199\n\n> **笔记**: #方法/Method\n\n> The blue arrow shows the forwarding data flow, and the red arrow shows the aggregation data flow. p. 4199\n\n> **笔记**: #重点/感兴趣的地方\n\n> TKeep is 8’h03 in the last clock cycle, which means the lower 2 bytes are valid in TData. p. 4200\n\n> **笔记**: #重点/感兴趣的地方\n\n> and the 32-bit floating point addition is used during the aggregation process. p. 4204",
+      "body": "",
       "paperUrl": "https://doi.org/10.1109/TCSI.2021.3098841",
       "authors": [
         "Yao Liu"
@@ -450,13 +353,8 @@
       "tags": [
         "reading"
       ],
-      "images": [
-        {
-          "url": "../images/fig_liu2021scalable/image-6-x36-y276.png",
-          "alt": "image-6-x36-y276.png"
-        }
-      ],
-      "sourcePath": "obsidian/001_Paper_note_in/@liu2021scalable.md",
+      "images": [],
+      "sourcePath": "@liu2021scalable.md",
       "unresolvedAssets": []
     }
   ]
