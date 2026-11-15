@@ -2,6 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { marked } from "marked";
+import { buildPaperMap } from "./build-paper-map.mjs";
+import { renderImageViewer } from "./article-image-viewer.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -224,7 +226,8 @@ function renderArticle(post) {
     <header class="site-header article-site-header">
       <a class="brand" href="../../">Kugai Chen</a>
       <nav class="article-nav" aria-label="Primary navigation">
-        <a href="../../#connectionism">Notes</a>
+        <a href="../../notes/">Notes</a>
+        <a href="../../papers/">Map</a>
         <a href="../../#series">Series</a>
       </nav>
     </header>
@@ -242,7 +245,7 @@ ${html}
         </article>
       </div>
       <nav class="article-end" aria-label="Article navigation">
-        <a href="../../#connectionism">返回全部笔记</a>
+        <a href="../../notes/">返回全部笔记</a>
         <a href="#article">回到顶部 ↑</a>
       </nav>
     </main>
@@ -350,6 +353,7 @@ ${html}
       })();
     </script>
 
+    ${renderImageViewer()}
     <footer>
       <p class="footer-meta">© 2026 Kugai Chen</p>
       <p class="footer-series">Paper Reading / Chip Design / Inspiration</p>
@@ -378,8 +382,9 @@ function renderSeries(posts) {
   }).join("\n\n");
 }
 
-function renderConnectionism(posts) {
+function renderConnectionism(posts, limit = 3) {
   return posts
+    .slice(0, limit)
     .map(
       (post) => `          <article class="post-item">
             <div class="post-meta">
@@ -413,7 +418,20 @@ async function writeText(filePath, content, check) {
   await fs.writeFile(filePath, content, "utf8");
 }
 
-function localImageReferences(markdown) {
+function renderNotes(posts) {
+  const list = renderConnectionism(posts, posts.length).replaceAll('href="./blog/', 'href="../blog/');
+  return `<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes — Kugai Chen</title><meta name="description" content="论文阅读、体系结构学习与研究笔记。">
+<link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../article.css"></head>
+<body><a class="skip-link" href="#notes">Skip to notes</a>
+<header class="site-header article-site-header"><a class="brand" href="../">Kugai Chen</a><nav class="article-nav" aria-label="Primary navigation"><a href="./" aria-current="page">Notes</a><a href="../papers/">Map</a><a href="../#series">Series</a></nav></header>
+<main class="article-page notes-page" id="notes"><header class="article-hero"><h1>Notes</h1></header><div class="post-list">${list}</div></main>
+<footer><p class="footer-meta">© 2026 Kugai Chen</p><p class="footer-series">Paper Reading / Chip Design / Inspiration</p><a href="#notes">回到顶部 ↑</a></footer>
+</body></html>\n`;
+}
+
+export function localAssetReferences(markdown) {
   const references = [];
   const pattern = /!\[[^\]]*\]\(([^)]+)\)/g;
   let match;
@@ -421,11 +439,18 @@ function localImageReferences(markdown) {
     const candidate = match[1].trim().replace(/^<|>$/g, "").split(/\s+["']/)[0];
     if (!/^(?:https?:|data:|\/)/i.test(candidate)) references.push(candidate);
   }
+  // Videos, posters and inline images are authored as HTML in the paper notes.
+  for (const tag of markdown.matchAll(/<(?:img|video|source)\b[^>]*>/gi)) {
+    for (const attribute of tag[0].matchAll(/\b(?:src|poster)\s*=\s*["']([^"']+)["']/gi)) {
+      const candidate = attribute[1];
+      if (!/^(?:https?:|data:|\/)/i.test(candidate)) references.push(candidate);
+    }
+  }
   return [...new Set(references)];
 }
 
 async function syncAssets(post, outputDirectory, check) {
-  for (const reference of localImageReferences(post.body)) {
+  for (const reference of localAssetReferences(post.body)) {
     const source = path.resolve(post.directory, reference);
     const destination = path.resolve(outputDirectory, reference);
     if (!source.startsWith(`${post.directory}${path.sep}`)) {
@@ -488,6 +513,9 @@ export async function buildSite({ check = false } = {}) {
   home = replaceGeneratedBlock(home, "series", renderSeries(posts));
   home = replaceGeneratedBlock(home, "connectionism", renderConnectionism(posts));
   await writeText(HOME_PATH, home, check);
+  await writeText(path.join(DIST_DIRECTORY, 'notes', 'index.html'), renderNotes(posts), check);
+
+  await buildPaperMap({ check });
 
   console.log(`${check ? "Checked" : "Built"} ${posts.length} post${posts.length === 1 ? "" : "s"}.`);
 }

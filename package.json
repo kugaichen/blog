@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node scripts/build-content.mjs",
     "build:check": "node scripts/build-content.mjs --check",
-    "import:post": "node scripts/import-post.mjs"
+    "import:post": "node scripts/import-post.mjs",
+    "import:map": "node scripts/import-paper-map.mjs"
   },
   "dependencies": {
     "marked": "18.0.13"

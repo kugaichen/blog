@@ -50,12 +50,27 @@ a {
 }
 
 .home-nav a {
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  min-height: 40px;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
 }
 
 .home-nav a:hover,
+.home-nav a:focus-visible,
 .footer-top:hover {
   color: var(--accent);
+}
+
+.home-nav a:hover,
+.home-nav a:focus-visible {
+  text-decoration-color: currentColor;
 }
 
 .brand {
@@ -131,13 +146,13 @@ footer {
 
 .cover {
   width: var(--content);
-  min-height: 510px;
+  min-height: 470px;
   margin-inline: auto;
   display: grid;
   grid-template-columns: 0.85fr 1.15fr;
   gap: 36px;
   align-items: center;
-  padding: 66px 0 74px;
+  padding: 52px 0 58px;
 }
 
 .hero-copy .eyebrow {
@@ -233,12 +248,12 @@ footer {
 }
 
 .series {
-  padding-top: 80px;
-  padding-bottom: 90px;
+  padding-top: 24px;
 }
 
 .connectionism {
-  padding-top: 24px;
+  padding-top: 80px;
+  padding-bottom: 90px;
 }
 
 .section-heading {
@@ -427,12 +442,12 @@ footer p {
   }
 
   .series {
-    padding-top: 64px;
-    padding-bottom: 64px;
+    padding-top: 20px;
   }
 
   .connectionism {
-    padding-top: 20px;
+    padding-top: 64px;
+    padding-bottom: 64px;
   }
 
   .section-heading,
@@ -452,8 +467,16 @@ footer p {
     gap: 16px;
   }
 
+  .site-header:not(.article-site-header) {
+    gap: 12px;
+  }
+
+  .site-header:not(.article-site-header) .brand {
+    font-size: 18px;
+  }
+
   .home-nav {
-    gap: 18px;
+    gap: clamp(8px, 2.2vw, 14px);
     font-size: 12px;
   }
 
@@ -553,5 +576,9 @@ footer p {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .home-nav a {
+    transition: none;
   }
 }

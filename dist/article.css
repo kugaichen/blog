@@ -32,7 +32,7 @@
   /* 目录与正文之间的水平间距。 */
   --article-toc-gap: clamp(24px, 3vw, 48px);
   /* 非当前目录项的不透明度；当前项、悬停项和键盘聚焦项保持清晰。 */
-  --article-toc-idle-opacity: 0.45;
+  --article-toc-idle-opacity: 0.9;
   /* 目录跟随滚动时距离视口顶部的距离。 */
   --article-toc-top: calc(var(--article-header-height) + 2rem);
   /* 文章标题区域与正文内容之间的上方间距。 */
@@ -153,20 +153,32 @@ body {
 }
 
 .article-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   color: var(--ink-soft);
-  text-decoration: none;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
 }
 
 .article-nav a:hover,
 .article-nav a:focus-visible {
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--ink) 22%, transparent);
-  text-underline-offset: 2px;
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 .article-page {
   padding-top: calc(var(--article-header-height) + 1rem);
   font-family: var(--article-serif);
+}
+
+.notes-page .post-list {
+  width: var(--content);
+  margin-inline: auto;
 }
 
 .article-hero {
@@ -784,7 +796,8 @@ body > footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heading-anchor {
+  .heading-anchor,
+  .article-nav a {
     transition: none;
   }
 }

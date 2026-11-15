@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fdfcf9" />
+    <meta name="description" content="网络、系统与硬件论文阅读地图，按主题、会议与阅读阶段浏览笔记。" />
+    <title>Paper reading map — Kugai Chen</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../paper-map.css" />
+    <script src="../paper-map.js" defer></script>
+  </head>
+  <body class="paper-map-page" id="top">
+    <a class="skip-link" href="#main">跳到论文索引</a>
+    <header class="site-header">
+      <a class="brand" href="../">Kugai Chen</a>
+      <nav class="home-nav" aria-label="主要导航">
+        <a href="../notes/">Notes</a>
+        <a href="./" aria-current="page">Map</a>
+        <a href="../#series">Series</a>
+      </nav>
+    </header>
+    <main class="map-shell" id="main">
+      <header class="map-hero">
+        <p class="eyebrow">PAPERS, QUESTIONS &amp; CONNECTIONS</p>
+        <h1>Paper reading map<span class="title-period">.</span></h1>
+        <p class="map-intro">记录网络、系统与硬件论文中的问题、方法和阅读判断。</p>
+      </header>
+
+      <form id="paper-map-filters" class="map-filters" role="search" aria-label="筛选论文" hidden>
+        <div class="map-field map-search">
+          <div class="map-field-header"><label for="map-query">搜索笔记</label><button id="map-reset" class="map-text-button" type="button" hidden>清除筛选</button></div>
+          <input id="map-query" name="q" type="search" placeholder="标题、作者、主题或笔记…" autocomplete="off" maxlength="200" />
+        </div>
+        <div class="map-field"><label for="map-venue">会议 / 期刊</label><select id="map-venue" name="venue"><option value="">全部会议</option><option value="ASPLOS">ASPLOS</option><option value="ICS">ICS</option><option value="ISCA">ISCA</option><option value="NSDI">NSDI</option><option value="OSDI">OSDI</option><option value="SIGCOMM">SIGCOMM</option><option value="Trans">Trans</option></select></div>
+        <div class="map-field"><label for="map-stage">阅读阶段</label><select id="map-stage" name="stage"><option value="">全部阶段</option><option value="粗读">粗读</option><option value="精读">精读</option><option value="未读">未读</option></select></div>
+        <div class="map-field"><label for="map-topic">主题</label><select id="map-topic" name="topic"><option value="">全部主题</option><option value="阿里云">阿里云</option><option value="多租户">多租户</option><option value="分布式锁卸载">分布式锁卸载</option><option value="可编程交换机">可编程交换机</option><option value="路由器">路由器</option><option value="系统工作通过卸载加速">系统工作通过卸载加速</option><option value="协议">协议</option><option value="硬件实现">硬件实现</option><option value="优先级队列">优先级队列</option><option value="云服务">云服务</option><option value="Buffer Management">Buffer Management</option><option value="Communication">Communication</option><option value="Deepseek">Deepseek</option><option value="FPGA">FPGA</option><option value="GPU">GPU</option><option value="INA">INA</option><option value="Infra">Infra</option><option value="reading">reading</option></select></div>
+        <div class="map-field"><label for="map-sort">排序</label><select id="map-sort" name="sort"><option value="year-desc">年份：从新到旧</option><option value="year-asc">年份：从旧到新</option><option value="title">论文标题</option></select></div>
+      </form>
+
+      <p id="map-count" class="sr-only" role="status" aria-live="polite" aria-atomic="true">9 篇论文</p>
+      <section class="map-index" aria-label="论文索引">
+        <table id="map-entries" class="map-table">
+          <caption class="sr-only">论文阅读地图</caption>
+          <colgroup><col class="map-col-title"><col class="map-col-year"><col class="map-col-venue"><col class="map-col-topics"><col class="map-col-summary"></colgroup>
+          <thead><tr><th scope="col">标题</th><th scope="col">时间</th><th scope="col">会议/刊</th><th scope="col">主题</th><th scope="col">一句话描述</th></tr></thead>
+          <tbody class="map-entry" data-paper-id="zhao2025insights">
+            <tr class="map-entry-row">
+              <td class="map-title-cell" data-label="标题">
+                <span class="map-paper-title" id="map-title-zhao2025insights"><a href="https://doi.org/10.48550/arXiv.2505.09343" target="_blank" rel="noopener noreferrer">Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures<span class="map-external" aria-hidden="true"> ↗</span></a></span>
+                <div class="map-title-actions">
+                  <a class="map-note-link" href="https://kugaichen.github.io/blog/blog/deepseek-v3-isca25/" target="_blank" rel="noopener noreferrer">阅读笔记 <span aria-hidden="true">↗</span></a>
+
+                </div>
+              </td>
+              <td class="map-paper-year" data-label="时间">2025</td>
+              <td class="map-paper-venue" data-label="会议/刊">ISCA</td>
+              <td data-label="主题"><div class="map-paper-topics"><span class="map-topic">Infra</span><span class="map-topic">Communication</span><span class="map-topic">Deepseek</span></div></td>
+              <td class="map-summary-cell" data-label="一句话描述"><div class="map-paper-summary">—</div></td>
+            </tr>
+
+          </tbody>
+          <tbody class="map-entry" data-paper-id="shan2025occamy">
+            <tr class="map-entry-row">
+              <td class="map-title-cell" data-label="标题">
+                <span class="map-paper-title" id="map-title-shan2025occamy"><a href="https://doi.org/10.48550/arXiv.2501.13570" target="_blank" rel="noopener noreferrer">Occamy: A Preemptive Buffer Management for On-chip Shared-memory Switches<span class="map-external" aria-hidden="true"> ↗</span></a></span>
+                <div class="map-title-actions">
+
+                  <button class="map-expand" type="button" aria-expanded="true" aria-controls="map-notes-shan2025occamy" aria-describedby="map-title-shan2025occamy" aria-label="收起阅读批注" hidden><span class="map-expand-symbol" aria-hidden="true">−</span> 批注</button>
+                </div>
+              </td>
+              <td class="map-paper-year" data-label="时间">2025</td>
+              <td class="map-paper-venue" data-label="会议/刊">—</td>
+              <td data-label="主题"><div class="map-paper-topics"><span class="map-topic">FPGA</span><span class="map-topic">Buffer Management</span><span class="map-topic">硬件实现</span></div></td>
+              <td class="map-summary-cell" data-label="一句话描述"><div class="map-paper-summary">前半部分的写法很好值得学习，后半部分没看；Occamy主要是针对buffer management进行优化，过去都是非抢占式的，而现在随着交换芯片的发展而可以做成抢占式的，所以针对抢占式硬件实现的几点难点做了分析和整体设计（论文里面的BM的分层介绍还不错），前半部分精读笔记：Occamy2025.canvas</div></td>
+            </tr>
+            <tr class="map-notes-row" id="map-notes-shan2025occamy"><td colspan="5">
+              <div class="map-entry-notes"><section><h3>优点</h3><p>1.写法非常好，对于bg还有overview的分析和bridge非常流畅；</p></section><section><h3>缺点</h3><p>1.并没有针对性的设计（粗略看了看好像没有，或者说设计并不是点对点突出</p></section><section><h3>感想</h3><p>写法值得借鉴，实验没看但是图很充分</p></section></div>
+            </td></tr>
+          </tbody>
+          <tbody class="map-entry" data-paper-id="atrebbq">
+            <tr class="map-entry-row">
+              <td class="map-title-cell" data-label="标题">
+                <span class="map-paper-title" id="map-title-atrebbq">BBQ: A Fast and Scalable Integer Priority Queue for Hardware Packet Scheduling</span>
+                <div class="map-title-actions">
+
+                  <button class="map-expand" type="button" aria-expanded="true" aria-controls="map-notes-atrebbq" aria-describedby="map-title-atrebbq" aria-label="收起阅读批注" hidden><span class="map-expand-symbol" aria-hidden="true">−</span> 批注</button>
+                </div>
+              </td>
+              <td class="map-paper-year" data-label="时间">2024</td>
+              <td class="map-paper-venue" data-label="会议/刊">NSDI</td>
+              <td data-label="主题"><div class="map-paper-topics"><span class="map-topic">硬件实现</span><span class="map-topic">FPGA</span><span class="map-topic">优先级队列</span></div></td>
+              <td class="map-summary-cell" data-label="一句话描述"><div class="map-paper-summary">考虑了网络中的包优先级出的问题，针对网络包出做了fpga流水化实现，针对其中的数据/控制输出做了针对性的常规化处理（这里我认为出彩点不高），针对高优先级包进入流水线因为深度来带的延迟出包问题引入了PIFO，这个设计我认为不错；精读笔记：BBQ2024Hugo.canvas</div></td>
+            </tr>
+            <tr class="map-notes-row" id="map-notes-atrebbq"><td colspan="5">
+              <div class="map-entry-notes"><section><h3>优点</h3><p>1.做了硬件设计分析和实现；2.针对fpga流水线中数据/控制冲突采用了预测/图着色设计，解决问题；3.针对流水线深度过深可能造成的优先级存取误差的问题，设计了PIFO在流水线之前保证最高优先级在cache中会被最先取出；4.网络和IC设计的结合，写法可以借鉴</p></section><section><h3>缺点</h3><p>1.感觉设计都是硬件中的常规设计，虽然问题是fpga流水线中的通病问题；2.在图着色处理前后时候的dequeue出最高优先级的时候tail/head的变化不会造成优先级出顺序出错吗？还是说不用考虑相同优先级下的出顺序；3.对于设计中的分层思想对检测冲突的意义我还没get到在哪，感觉是为了写paper才写上去的</p></section><section><h3>感想</h3><p>网络和IC设计的结合考虑，但是设计我认为不出擦，papar的写法很好，可能唯一出彩的地方就是针对流水线过深加入PIFO来保证最高优先级输出的问题（考虑的是特殊情况，但是做了设计了解决，这个思路很好</p></section></div>
+            </td></tr>
+          </tbody>
+          <tbody class="map-entry" data-paper-id="cao2024crux">
+            <tr class="map-entry-row">
+              <td class="map-title-cell" data-label="标题">
+                <span class="map-paper-title" id="map-title-cao2024crux"><a href="https://doi.org/10.1145/3651890.3672239" target="_blank" rel="noopener noreferrer">Crux: GPU-Efficient Communication Scheduling for Deep Learning Training<span class="map-external" aria-hidden="true"> ↗</span></a></span>
+                <div class="map-title-actions">
+                  <a class="map-note-link" href="https://kugaichen.github.io/blog/blog/crux-sigcomm24/" target="_blank" rel="noopener noreferrer">阅读笔记 <span aria-hidden="true">↗</span></a>
+                  <button class="map-expand" type="button" aria-expanded="true" aria-controls="map-notes-cao2024crux" aria-describedby="map-title-cao2024crux" aria-label="收起阅读批注" hidden><span class="map-expand-symbol" aria-hidden="true">−</span> 批注</button>
+                </div>
+              </td>
+              <td class="map-paper-year" data-label="时间">2024</td>
+              <td class="map-paper-venue" data-label="会议/刊">SIGCOMM</td>
+              <td data-label="主题"><div class="map-paper-topics"><span class="map-topic">GPU</span><span class="map-topic">阿里云</span><span class="map-topic">Communication</span></div></td>
+              <td class="map-summary-cell" data-label="一句话描述"><div class="map-paper-summary">—</div></td>
+            </tr>
+            <tr class="map-notes-row" id="map-notes-cao2024crux"><td colspan="5">
+              <div class="map-entry-notes"><section><h3>优点</h3><p>1.内存开销减小；2.算法更简洁；3.做了实际测试</p></section></div>
+            </td></tr>
+          </tbody>
+          <tbody class="map-entry" data-paper-id="zhangfast">
+            <tr class="map-entry-row">
+              <td class="map-title-cell" data-label="标题">
+                <span class="map-paper-title" id="map-title-zhangfast">Fast and Scalable In-network Lock Management Using Lock Fission</span>
+                <div class="map-title-actions">
+
+                  <button class="map-expand" type="button" aria-expanded="true" aria-controls="map-notes-zhangfast" aria-describedby="map-title-zhangfast" aria-label="收起阅读批注" hidden><span class="map-expand-symbol" aria-hidden="true">−</span> 批注</button>
+                </div>
+              </td>
+              <td class="map-paper-year" data-label="时间">2024</td>
+              <td class="map-paper-venue" data-label="会议/刊">OSDI</td>
+              <td data-label="主题"><div class="map-paper-topics"><span class="map-topic">硬件实现</span><span class="map-topic">分布式锁卸载</span><span class="map-topic">系统工作通过卸载加速</span><span class="map-topic">可编程交换机</span></div></td>
+              <td class="map-summary-cell" data-label="一句话描述"><div class="map-paper-summary">现代分布式内存系统里很多任务本身已经是微秒级了，但锁授予时间还是 10–100 微秒，反而成了瓶颈；作者提出 lock fission，把锁管理拆成“交换机上的同步授锁决策”和“服务器上的异步参与者维护”，从而只用很小的交换机状态就支持百万级锁，并显著降低 grant time、提高吞吐。</div></td>
+            </tr>
+            <tr class="map-notes-row" id="map-notes-zhangfast"><td colspan="5">
+              <div class="map-entry-notes"><section><h3>优点</h3><p>1.问题定义非常好，不是泛泛说lock manager慢，而是明确指出现代系统里真正拖后腿的是grant time，并用实验把这个问题先钉死，再引出方法，写法很值得学；2.核心insight很漂亮：grant decision 只依赖固定大小 metadata，而 holders/ waiters维护依赖可变大 metadata，因此前者适合放到交换机，后者适合留在服务器，这个拆分非常自然，也很有系统味道；3.设计完整度很高，不只是提出一个 idea，还把协议流程、agent 迁移、网络异常处理、correctness、交换机 pipeline 实现都补全了，属于能真正落地的系统设计；4.实验很扎实，既有microbenchmark，也有 TATP、TPC-C、动态 workload 和真实应用 mobile banking，论证链条比较完整。</p></section><section><h3>缺点</h3><p>1.它不以高可用为核心目标，论文也明确说不像 Zookeeper、Chubby 那类可靠但粗粒度的协调服务；availability 需要额外结合已有的复制方案（Zookeeper、Chubby 更像“稳妥的调度中心”。哪怕慢一点，也要尽量保证服务一直在线、状态不丢、故障后能继续对外提供协调能力。FISSLOCK 更像“极致加速的锁通道”。  它的重点是把锁授予这条关键路径压到微秒级，所以把很多设计资源都放在了交换机卸载、协议拆分、低延迟处理上。）；2.这篇文章更适合“锁请求高频、任务本身很短、对尾延迟敏感”的场景；如果本身就是粗粒度协调，收益未必会像文中这么明显；</p></section><section><h3>感想</h3><p>这篇paper先用数据说明旧方法的问题到底卡在哪，再提炼出一个很简洁的结构性 insight，最后围绕这个 insight 做协议、实现和实验闭环。lock fission 这个点我觉得很漂亮，本质上是在重划系统职责边界：把真正必须同步、必须快的最小闭环抽到交换机上，把复杂但不必阻塞关键路径的部分留给服务器。这种“顺着硬件特性重构系统”的思路，对做在网计算、交换机卸载、甚至存算分工类工作都很有启发</p></section></div>
+            </td></tr>
+          </tbody>
+          <tbody class="map-entry" data-paper-id="wu2024mccsa">
+            <tr class="map-entry-row">
+              <td class="map-title-cell" data-label="标题">
+                <span class="map-paper-title" id="map-title-wu2024mccsa"><a href="https://doi.org/10.1145/3651890.3672252" target="_blank" rel="noopener noreferrer">MCCS: A Service-based Approach to Collective Communication for Multi-Tenant Cloud<span class="map-external" aria-hidden="true"> ↗</span></a></span>
+                <div class="map-title-actions">
+                  <a class="map-note-link" href="https://kugaichen.github.io/blog/blog/mccs-sigcomm24/" target="_blank" rel="noopener noreferrer">阅读笔记 <span aria-hidden="true">↗</span></a>
+                  <button class="map-expand" type="button" aria-expanded="true" aria-controls="map-notes-wu2024mccsa" aria-describedby="map-title-wu2024mccsa" aria-label="收起阅读批注" hidden><span class="map-expand-symbol" aria-hidden="true">−</span> 批注</button>
+                </div>
+              </td>
+              <td class="map-paper-year" data-label="时间">2024</td>
+              <td class="map-paper-venue" data-label="会议/刊">SIGCOMM</td>
+              <td data-label="主题"><div class="map-paper-topics"><span class="map-topic">Communication</span><span class="map-topic">GPU</span><span class="map-topic">Infra</span><span class="map-topic">多租户</span><span class="map-topic">云服务</span></div></td>
+              <td class="map-summary-cell" data-label="一句话描述"><div class="map-paper-summary">把多租户云中的 collective communication 从租户应用里拿出来，交给云侧服务 MCCS 统一实现；这样做是因为租户看不到真实拓扑和共享网络状态，导致现有库式方案很难选对算法、路径和优先级；这么做的好处是能把拓扑感知、运行时重配置、QoS 和路径工程统一起来，带来最高 2.4× 的 testbed 提升和约 3.4× 的大规模仿真收益；精读笔记：<a class="map-inline-link" href="https://zhuanlan.zhihu.com/p/2028048766989612000" title="https://zhuanlan.zhihu.com/p/2028048766989612000" target="_blank" rel="noopener noreferrer">zhuanlan.zhihu.com/p/2028048766989612000<span aria-hidden="true"> ↗</span></a></div></td>
+            </tr>
+            <tr class="map-notes-row" id="map-notes-wu2024mccsa"><td colspan="5">
+              <div class="map-entry-notes"><section><h3>优点</h3><p>1.论文的introduction和desgin的细节部分引入的写法非常好，值得学习；2.论文的故事讲的很完整也很立得住，针对service的必要性讲的很流畅，可以进一步学习；3.论文实验部分的解释和场景构造是合理的，也是我缺乏的，值得学习</p></section><section><h3>缺点</h3><p>1.论文对于实现细节部分的图表阐述还是太少，文字描述太抽象，不易理解；2.论文的实验部分看起来更像仿真和模拟实验，并不一定在真实场景下立得住</p></section><section><h3>感想</h3><p>论文的故事性值得学习，实验和论文的细节图表阐述需要进一步提升</p></section></div>
+            </td></tr>
+          </tbody>
+          <tbody class="map-entry" data-paper-id="liu2023innetwork">
+            <tr class="map-entry-row">
+              <td class="map-title-cell" data-label="标题">
+                <span class="map-paper-title" id="map-title-liu2023innetwork"><a href="https://doi.org/10.1145/3582016.3582037" target="_blank" rel="noopener noreferrer">In-Network Aggregation with Transport Transparency for Distributed Training<span class="map-external" aria-hidden="true"> ↗</span></a></span>
+
+              </td>
+              <td class="map-paper-year" data-label="时间">2023</td>
+              <td class="map-paper-venue" data-label="会议/刊">ASPLOS</td>
+              <td data-label="主题"><div class="map-paper-topics"><span class="map-topic">INA</span><span class="map-topic">协议</span><span class="map-topic">FPGA</span></div></td>
+              <td class="map-summary-cell" data-label="一句话描述"><div class="map-paper-summary">—</div></td>
+            </tr>
+
+          </tbody>
+          <tbody class="map-entry" data-paper-id="wang2023roar">
+            <tr class="map-entry-row">
+              <td class="map-title-cell" data-label="标题">
+                <span class="map-paper-title" id="map-title-wang2023roar"><a href="https://doi.org/10.1145/3577193.3593711" target="_blank" rel="noopener noreferrer">Roar: A Router Microarchitecture for In-network Allreduce<span class="map-external" aria-hidden="true"> ↗</span></a></span>
+                <div class="map-title-actions">
+
+                  <button class="map-expand" type="button" aria-expanded="true" aria-controls="map-notes-wang2023roar" aria-describedby="map-title-wang2023roar" aria-label="收起阅读批注" hidden><span class="map-expand-symbol" aria-hidden="true">−</span> 批注</button>
+                </div>
+              </td>
+              <td class="map-paper-year" data-label="时间">2023</td>
+              <td class="map-paper-venue" data-label="会议/刊">ICS</td>
+              <td data-label="主题"><div class="map-paper-topics"><span class="map-topic">INA</span><span class="map-topic">路由器</span></div></td>
+              <td class="map-summary-cell" data-label="一句话描述"><div class="map-paper-summary">—</div></td>
+            </tr>
+            <tr class="map-notes-row" id="map-notes-wang2023roar"><td colspan="5">
+              <div class="map-entry-notes"><section><h3>优点</h3><p>111</p></section></div>
+            </td></tr>
+          </tbody>
+          <tbody class="map-entry" data-paper-id="liu2021scalable">
+            <tr class="map-entry-row">
+              <td class="map-title-cell" data-label="标题">
+                <span class="map-paper-title" id="map-title-liu2021scalable"><a href="https://doi.org/10.1109/TCSI.2021.3098841" target="_blank" rel="noopener noreferrer">Scalable Fully Pipelined Hardware Architecture for In-Network Aggregated AllReduce Communication<span class="map-external" aria-hidden="true"> ↗</span></a></span>
+
+              </td>
+              <td class="map-paper-year" data-label="时间">2021</td>
+              <td class="map-paper-venue" data-label="会议/刊">Trans</td>
+              <td data-label="主题"><div class="map-paper-topics"><span class="map-topic">reading</span></div></td>
+              <td class="map-summary-cell" data-label="一句话描述"><div class="map-paper-summary">—</div></td>
+            </tr>
+
+          </tbody>
+        </table>
+        <div id="map-empty" class="map-empty" hidden><p>没有匹配的论文。</p><button class="map-text-button" type="button" id="map-empty-reset">清除筛选</button></div>
+      </section>
+    </main>
+    <footer>
+      <p class="footer-meta">© 2026 Kugai Chen</p>
+      <a class="map-source-link" href="https://github.com/kugaichen/paper-reading-map" target="_blank" rel="noopener noreferrer">源笔记 <span aria-hidden="true">↗</span></a>
+      <a class="footer-top" href="#top">回到顶部 ↑</a>
+    </footer>
+    <script type="application/json" id="paper-map-data">[{"slug":"zhao2025insights","title":"Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures","year":2025,"venue":"ISCA","topics":["Infra","Communication","Deepseek"],"stage":"精读","status":["已精读"],"summary":"","pros":"","cons":"","thoughts":"","authors":["Chenggang Zhao"]},{"slug":"shan2025occamy","title":"Occamy: A Preemptive Buffer Management for On-chip Shared-memory Switches","year":2025,"venue":"","topics":["FPGA","Buffer Management","硬件实现"],"stage":"粗读","status":["未读完","没读实现和评估"],"summary":"前半部分的写法很好值得学习，后半部分没看；Occamy主要是针对buffer management进行优化，过去都是非抢占式的，而现在随着交换芯片的发展而可以做成抢占式的，所以针对抢占式硬件实现的几点难点做了分析和整体设计（论文里面的BM的分层介绍还不错），前半部分精读笔记：Occamy2025.canvas","pros":"1.写法非常好，对于bg还有overview的分析和bridge非常流畅；","cons":"1.并没有针对性的设计（粗略看了看好像没有，或者说设计并不是点对点突出","thoughts":"写法值得借鉴，实验没看但是图很充分","authors":["Danfeng Shan"]},{"slug":"atrebbq","title":"BBQ: A Fast and Scalable Integer Priority Queue for Hardware Packet Scheduling","year":2024,"venue":"NSDI","topics":["硬件实现","FPGA","优先级队列"],"stage":"精读","status":["已读","已精读","评估未读"],"summary":"考虑了网络中的包优先级出的问题，针对网络包出做了fpga流水化实现，针对其中的数据/控制输出做了针对性的常规化处理（这里我认为出彩点不高），针对高优先级包进入流水线因为深度来带的延迟出包问题引入了PIFO，这个设计我认为不错；精读笔记：BBQ2024Hugo.canvas","pros":"1.做了硬件设计分析和实现；2.针对fpga流水线中数据/控制冲突采用了预测/图着色设计，解决问题；3.针对流水线深度过深可能造成的优先级存取误差的问题，设计了PIFO在流水线之前保证最高优先级在cache中会被最先取出；4.网络和IC设计的结合，写法可以借鉴","cons":"1.感觉设计都是硬件中的常规设计，虽然问题是fpga流水线中的通病问题；2.在图着色处理前后时候的dequeue出最高优先级的时候tail/head的变化不会造成优先级出顺序出错吗？还是说不用考虑相同优先级下的出顺序；3.对于设计中的分层思想对检测冲突的意义我还没get到在哪，感觉是为了写paper才写上去的","thoughts":"网络和IC设计的结合考虑，但是设计我认为不出擦，papar的写法很好，可能唯一出彩的地方就是针对流水线过深加入PIFO来保证最高优先级输出的问题（考虑的是特殊情况，但是做了设计了解决，这个思路很好","authors":["Nirav Atre"]},{"slug":"cao2024crux","title":"Crux: GPU-Efficient Communication Scheduling for Deep Learning Training","year":2024,"venue":"SIGCOMM","topics":["GPU","阿里云","Communication"],"stage":"精读","status":["已精读"],"summary":"","pros":"1.内存开销减小；2.算法更简洁；3.做了实际测试","cons":"","thoughts":"","authors":["Jiamin Cao"]},{"slug":"zhangfast","title":"Fast and Scalable In-network Lock Management Using Lock Fission","year":2024,"venue":"OSDI","topics":["硬件实现","分布式锁卸载","系统工作通过卸载加速","可编程交换机"],"stage":"粗读","status":["AI读"],"summary":"现代分布式内存系统里很多任务本身已经是微秒级了，但锁授予时间还是 10–100 微秒，反而成了瓶颈；作者提出 lock fission，把锁管理拆成“交换机上的同步授锁决策”和“服务器上的异步参与者维护”，从而只用很小的交换机状态就支持百万级锁，并显著降低 grant time、提高吞吐。","pros":"1.问题定义非常好，不是泛泛说lock manager慢，而是明确指出现代系统里真正拖后腿的是grant time，并用实验把这个问题先钉死，再引出方法，写法很值得学；2.核心insight很漂亮：grant decision 只依赖固定大小 metadata，而 holders/ waiters维护依赖可变大 metadata，因此前者适合放到交换机，后者适合留在服务器，这个拆分非常自然，也很有系统味道；3.设计完整度很高，不只是提出一个 idea，还把协议流程、agent 迁移、网络异常处理、correctness、交换机 pipeline 实现都补全了，属于能真正落地的系统设计；4.实验很扎实，既有microbenchmark，也有 TATP、TPC-C、动态 workload 和真实应用 mobile banking，论证链条比较完整。","cons":"1.它不以高可用为核心目标，论文也明确说不像 Zookeeper、Chubby 那类可靠但粗粒度的协调服务；availability 需要额外结合已有的复制方案（Zookeeper、Chubby 更像“稳妥的调度中心”。哪怕慢一点，也要尽量保证服务一直在线、状态不丢、故障后能继续对外提供协调能力。FISSLOCK 更像“极致加速的锁通道”。  它的重点是把锁授予这条关键路径压到微秒级，所以把很多设计资源都放在了交换机卸载、协议拆分、低延迟处理上。）；2.这篇文章更适合“锁请求高频、任务本身很短、对尾延迟敏感”的场景；如果本身就是粗粒度协调，收益未必会像文中这么明显；","thoughts":"这篇paper先用数据说明旧方法的问题到底卡在哪，再提炼出一个很简洁的结构性 insight，最后围绕这个 insight 做协议、实现和实验闭环。lock fission 这个点我觉得很漂亮，本质上是在重划系统职责边界：把真正必须同步、必须快的最小闭环抽到交换机上，把复杂但不必阻塞关键路径的部分留给服务器。这种“顺着硬件特性重构系统”的思路，对做在网计算、交换机卸载、甚至存算分工类工作都很有启发","authors":["Hanze Zhang"]},{"slug":"wu2024mccsa","title":"MCCS: A Service-based Approach to Collective Communication for Multi-Tenant Cloud","year":2024,"venue":"SIGCOMM","topics":["Communication","GPU","Infra","多租户","云服务"],"stage":"精读","status":["已精读"],"summary":"把多租户云中的 collective communication 从租户应用里拿出来，交给云侧服务 MCCS 统一实现；这样做是因为租户看不到真实拓扑和共享网络状态，导致现有库式方案很难选对算法、路径和优先级；这么做的好处是能把拓扑感知、运行时重配置、QoS 和路径工程统一起来，带来最高 2.4× 的 testbed 提升和约 3.4× 的大规模仿真收益；精读笔记：[https://zhuanlan.zhihu.com/p/2028048766989612000](https://zhuanlan.zhihu.com/p/2028048766989612000)","pros":"1.论文的introduction和desgin的细节部分引入的写法非常好，值得学习；2.论文的故事讲的很完整也很立得住，针对service的必要性讲的很流畅，可以进一步学习；3.论文实验部分的解释和场景构造是合理的，也是我缺乏的，值得学习","cons":"1.论文对于实现细节部分的图表阐述还是太少，文字描述太抽象，不易理解；2.论文的实验部分看起来更像仿真和模拟实验，并不一定在真实场景下立得住","thoughts":"论文的故事性值得学习，实验和论文的细节图表阐述需要进一步提升","authors":["Yongji Wu"]},{"slug":"liu2023innetwork","title":"In-Network Aggregation with Transport Transparency for Distributed Training","year":2023,"venue":"ASPLOS","topics":["INA","协议","FPGA"],"stage":"粗读","status":["已读","需精读"],"summary":"","pros":"","cons":"","thoughts":"","authors":["Shuo Liu"]},{"slug":"wang2023roar","title":"Roar: A Router Microarchitecture for In-network Allreduce","year":2023,"venue":"ICS","topics":["INA","路由器"],"stage":"粗读","status":["未读完"],"summary":"","pros":"111","cons":"","thoughts":"","authors":["Ruiqi Wang"]},{"slug":"liu2021scalable","title":"Scalable Fully Pipelined Hardware Architecture for In-Network Aggregated AllReduce Communication","year":2021,"venue":"Trans","topics":["reading"],"stage":"未读","status":["未读"],"summary":"","pros":"","cons":"","thoughts":"","authors":["Yao Liu"]}]</script>
+  </body>
+</html>
