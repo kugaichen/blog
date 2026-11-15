@@ -46,7 +46,11 @@ export async function removeOwnedTemporary(directory, parent) {
 
 export async function waitForDeployment(commit, options = {}) {
   const log = options.log || console.log;
-  const query = options.query || (() => JSON.parse(run('gh', ['run', 'list', '--repo', REPOSITORY, '--workflow', 'deploy-pages.yml', '--commit', commit, '--limit', '10', '--json', 'databaseId,status,conclusion,headSha,url'], ROOT, true)));
+  const query = options.query || (() => {
+    // gh 2.39 does not support `run list --commit`; the REST filter works there too.
+    const result = JSON.parse(run('gh', ['api', '--method', 'GET', `repos/${REPOSITORY}/actions/workflows/deploy-pages.yml/runs`, '-f', `head_sha=${commit}`, '-f', 'per_page=10'], ROOT, true));
+    return result.workflow_runs.map(item => ({ databaseId: item.id, headSha: item.head_sha, status: item.status, conclusion: item.conclusion, url: item.html_url }));
+  });
   const delay = options.delay || (ms => new Promise(resolve => setTimeout(resolve, ms)));
   let previous = '';
   for (let attempt = 0; attempt < (options.attempts || 24); attempt++) {
