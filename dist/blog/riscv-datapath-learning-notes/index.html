@@ -33,12 +33,13 @@
 
         <nav class="article-toc" aria-label="Table of contents">
           <details class="toc-disclosure" open>
-            <summary class="toc-heading"><span>目录</span><span class="toc-count">5 个章节</span><span class="toc-current"><span class="toc-current-title"></span><span class="toc-current-position"></span></span></summary>
+            <summary class="toc-heading"><span>目录</span><span class="toc-count">6 个章节</span><span class="toc-current"><span class="toc-current-title"></span><span class="toc-current-position"></span></span></summary>
             <ul><li><a href="#单周期微体系结构" data-section-title="单周期微体系结构">单周期微体系结构</a></li>
 <li><a href="#从单周期到流水线" data-section-title="从单周期到流水线">从单周期到流水线</a></li>
 <li><a href="#旁路的边界-load-use-hazard" data-section-title="旁路的边界">旁路的边界：load-use hazard</a><ul><li><a href="#ex-mem-中保存的是地址">EX/MEM 中保存的是地址</a></li><li><a href="#为什么不能直接使用本周期-mem-读出的数据">为什么不能直接使用本周期 MEM 读出的数据</a></li><li><a href="#停顿一个周期-再旁路">停顿一个周期，再旁路</a></li></ul></li>
 <li><a href="#记分牌的硬件实现" data-section-title="记分牌的硬件实现">记分牌的硬件实现</a></li>
-<li><a href="#从建立与保持时间到流水切分" data-section-title="从建立与保持时间到流水切分">从建立与保持时间到流水切分</a><ul><li><a href="#图-3-37-为什么输入已经变了-输出还没变">图 3.37｜为什么输入已经变了，输出还没变？</a></li><li><a href="#图-3-39-新值最迟什么时候要到">图 3.39｜新值最迟什么时候要到？</a></li><li><a href="#图-3-40-新值最早什么时候可以到">图 3.40｜新值最早什么时候可以到？</a></li><li><a href="#图-3-43-为什么越短的路径也可能出问题">图 3.43｜为什么越短的路径也可能出问题？</a></li><li><a href="#写-verilog-时-怎么知道有没有-hold-违例">写 Verilog 时，怎么知道有没有 hold 违例？</a></li><li><a href="#流水线切得更细-第一笔会更快吗">流水线切得更细，第一笔会更快吗？</a></li></ul></li></ul>
+<li><a href="#从建立与保持时间到流水切分" data-section-title="从建立与保持时间到流水切分">从建立与保持时间到流水切分</a><ul><li><a href="#图-3-37-为什么输入已经变了-输出还没变">图 3.37｜为什么输入已经变了，输出还没变？</a></li><li><a href="#图-3-39-新值最迟什么时候要到">图 3.39｜新值最迟什么时候要到？</a></li><li><a href="#图-3-40-新值最早什么时候可以到">图 3.40｜新值最早什么时候可以到？</a></li><li><a href="#图-3-43-为什么越短的路径也可能出问题">图 3.43｜为什么越短的路径也可能出问题？</a></li><li><a href="#写-verilog-时-怎么知道有没有-hold-违例">写 Verilog 时，怎么知道有没有 hold 违例？</a></li><li><a href="#流水线切得更细-第一笔会更快吗">流水线切得更细，第一笔会更快吗？</a></li></ul></li>
+<li><a href="#代码里只多了一个-queueid-硬件为何天翻地覆" data-section-title="代码里只多了一个 [queueid]，硬件为何天翻地覆？">代码里只多了一个 [queueid]，硬件为何天翻地覆？</a><ul><li><a href="#1-单独存一个-freecount-到底换来了什么">1. 单独存一个 freecount，到底换来了什么？</a></li><li><a href="#2-同样是减一-为什么寄存器两拍做完-单端口-sram-要四拍">2. 同样是减一，为什么寄存器两拍做完，单端口 SRAM 要四拍？</a></li><li><a href="#3-既然-ff-这么直接-为什么不把整张表都用-ff">3. 既然 FF 这么直接，为什么不把整张表都用 FF？</a></li><li><a href="#4-回到-vivado-这个下标该落在哪里">4. 回到 Vivado：这个下标该落在哪里？</a></li></ul></li></ul>
           </details>
         </nav>
         <article class="article-body">
@@ -207,6 +208,53 @@ end
 <p><strong>为什么首笔延迟还要算到采样沿？</strong> 以两级为例，输出寄存器的 D 端要在 <code>8.4 ns − t_setup</code> 前稳定，输出寄存器在 <code>8.4 ns</code> 采样。若要等到它的 Q 端稳定，还要加上输出寄存器的时钟到输出延迟。</p>
 <p><strong>为什么 II 只有一拍？</strong> 两级方案中，第一笔在 <code>0 ns</code> 进入。到 <code>4.2 ns</code>，级间寄存器接住第一笔的中间结果，输入寄存器同时接住第二笔。接下来两个级各忙一笔。第一笔走完全程要两拍，前后两笔进来的间隔只有一拍。</p>
 <p>从空流水线连续送入 <code>N</code> 笔，最后一笔的采样时间等于 <code>首笔延迟 + (N−1) × II</code>。两级先出第一笔，三级每多一笔追回 <code>1.0 ns</code>。到 <strong>第 3 笔</strong>，三级在 <code>16.0 ns</code> 完成，两级在 <code>16.8 ns</code> 完成。</p>
+<h2 id="代码里只多了一个-queueid-硬件为何天翻地覆"><a class="heading-anchor" href="#代码里只多了一个-queueid-硬件为何天翻地覆" aria-label="Link to this section">#</a>代码里只多了一个 <code>[queue_id]</code>，硬件为何天翻地覆？</h2>
+<p>写一个 <code>free_count</code>，减法器的输入接哪根线，画 RTL 时就定了。把它改成 <code>count[queue_id]</code>，减法器还是那一个，可这次连哪一项，要等运行时的 <code>queue_id</code> 才知道。这对中括号最后会落成什么硬件？</p>
+<h3 id="1-单独存一个-freecount-到底换来了什么"><a class="heading-anchor" href="#1-单独存一个-freecount-到底换来了什么" aria-label="Link to this section">#</a>1. 单独存一个 free_count，到底换来了什么？</h3>
+<p>一个缓冲池有 1024 个槽。每次问“还剩几个”，可以现场数占用位图中的零，也可以花 11 位保存 <code>free_count</code>（取值 0～1024），查询时直接读数。省掉的统计工作挪到了更新端：成功分配减一，成功释放加一。哪怕两笔分配拿走不同的槽，它们也要改同一个数。这个数能跟上每拍一笔的请求吗？</p>
+<h3 id="2-同样是减一-为什么寄存器两拍做完-单端口-sram-要四拍"><a class="heading-anchor" href="#2-同样是减一-为什么寄存器两拍做完-单端口-sram-要四拍" aria-label="Link to this section">#</a>2. 同样是减一，为什么寄存器两拍做完，单端口 SRAM 要四拍？</h3>
+<p>假设当前还剩 8 个槽，连续两次分配。单端口同步 SRAM 每拍只能读或写一次，读出的数下一拍可用，没有缓存或旁路。FF 方案里，减法器能在一个周期内算完。</p>
+<figure><a class="article-image-link" href="counter-update-cycles.svg" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="counter-update-cycles.svg" alt="四拍对齐：单端口 SRAM 依次读 8、写 7、读 7、写 6；FF 前两拍就完成两次减一。" loading="lazy"></a><figcaption>四拍对齐：单端口 SRAM 依次读 8、写 7、读 7、写 6；FF 前两拍就完成两次减一。</figcaption></figure>
+<p>FF 把当前值一直“挂在门外”：Q 端连着减法器，时钟沿到来前，输入端 D 已经是 7；沿上一采样，Q 变成 7，减法器接着算 6。SRAM 像库房，先递地址取出 8，再用同一个窗口把 7 存回去。每笔占两次端口，吞吐上限就是 <strong>0.5 笔/拍</strong>；图中的 FF 路径是 <strong>1 笔/拍</strong>。换成纳秒，还得看两个实现各自能跑多快。</p>
+<h3 id="3-既然-ff-这么直接-为什么不把整张表都用-ff"><a class="heading-anchor" href="#3-既然-ff-这么直接-为什么不把整张表都用-ff" aria-label="Link to this section">#</a>3. 既然 FF 这么直接，为什么不把整张表都用 FF？</h3>
+<p>现在有 1024 个队列，每队列一个 32 位计数，合计 <strong>4 KB</strong>。全用 FF，光存数据就要 32,768 个。还有一笔容易漏算的账：这些 FF 同时往外送数，谁把指定队列的那个字挑出来？</p>
+<p><strong>把表缩到 4 项 × 3 位，只盯住最低位 <code>data[0]</code>。</strong> 四行依次存着 <code>101、011、110、001</code>，所以到最低位选择器的四根线分别是 <code>1、1、0、1</code>。给它二进制地址 <code>10</code>，选第三根，输出就是 0。高两位各有自己的 4 选 1 MUX，三个 MUX 共用地址，拼起来得到 <code>110</code>。</p>
+<figure><a class="article-image-link" href="ff-table-read.svg" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="ff-table-read.svg" alt="左侧逐线跟踪最低位，地址 10 选出 0；右侧对比 4 KB FF 表的多级选择树与 BRAM 块内选址。" loading="lazy"></a><figcaption>左侧逐线跟踪最低位，地址 10 选出 0；右侧对比 4 KB FF 表的多级选择树与 BRAM 块内选址。</figcaption></figure>
+<p>现在只把地址从 <code>10</code> 改成 <code>01</code>。12 个 FF 里的值纹丝不动，读口却要从 <code>110</code> 变成 <code>011</code>。从地址翻转到新值稳定，这段时间就花在选择逻辑和布线上。</p>
+<table>
+<thead>
+<tr>
+<th>单读口表</th>
+<th align="right">4 项 × 3 位</th>
+<th align="right">1024 项 × 32 位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>保存数据</td>
+<td align="right">12 个 FF</td>
+<td align="right">32,768 个 FF</td>
+</tr>
+<tr>
+<td>选择地址</td>
+<td align="right">2 位</td>
+<td align="right">10 位</td>
+</tr>
+<tr>
+<td>读口规模</td>
+<td align="right">3 组 4 选 1</td>
+<td align="right">32 组 1024 选 1</td>
+</tr>
+</tbody></table>
+<p>在 FPGA 上，每个“1024 选 1”都要落实到多级选择逻辑。LUT 和专用 MUX 要占位置，分散的 FF 输出还要布线汇入选择树。究竟慢在逻辑级数还是布线，布局布线后的关键路径报告能把两部分拆开看。</p>
+<p>BRAM 也要按地址挑一个字，但存储阵列、译码和读出电路已经做在专用块里。若这张表能放进一个块，外部送入 10 位地址，从数据端口取回 32 位字，省掉这组外部选择树。交换条件是固定的端口和同步读时序：下游减法器什么时候拿到旧值，要按 RAM 的读延迟排。</p>
+<h3 id="4-回到-vivado-这个下标该落在哪里"><a class="heading-anchor" href="#4-回到-vivado-这个下标该落在哪里" aria-label="Link to this section">#</a>4. 回到 Vivado：这个下标该落在哪里？</h3>
+<figure><a class="article-image-link" href="fpga-memory-choice.svg" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="fpga-memory-choice.svg" alt="选型速查：FF 适合少量高频反馈状态；LUTRAM 支持浅表异步读；BRAM 适合较深、端口需求匹配的同步表。" loading="lazy"></a><figcaption>选型速查：FF 适合少量高频反馈状态；LUTRAM 支持浅表异步读；BRAM 适合较深、端口需求匹配的同步表。</figcaption></figure>
+<p>拿队列计数表做综合，我会沿着三件事查下去：</p>
+<ol>
+<li><strong>地址真的会变吗？</strong> 如果示例一直只用 <code>count[0]</code>，其余项可能全部被裁掉。代码若要求异步读，也要先看目标器件的 BRAM 读时序能否满足。数组声明本身决定不了映射。</li>
+<li><strong>算出的值有人用吗？</strong> 如果顶层只输出 <code>done</code>，而 <code>done</code> 与计数值无关，综合器连减法器和存储都可能一起删掉。让真实消费者接到读口，再去综合利用率报告里查 FF、LUTRAM 和 Block RAM Tile。</li>
+<li><strong>最难的请求序列能跑几笔？</strong> 目标若是每拍一更，一读一写的简单双端口 RAM（SDP）可以让不同队列的读、写重叠。再用连续两笔相同 <code>queue_id</code> 检查读后写回的依赖：若第二笔读不到最新值，就要转发在途结果或等待。最后查布局布线后的关键路径，确认目标频率下这一拍装得下。<a class="external-reference" href="https://docs.amd.com/r/en-US/ug901-vivado-synthesis/RAM-HDL-Coding-Techniques" target="_blank" rel="noreferrer">AMD UG901：RAM 编码与映射</a></li>
+</ol>
 
         </article>
       </div>
