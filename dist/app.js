@@ -226,7 +226,35 @@
     }
   }
 
+  function isDarkTheme() {
+    return document.documentElement.dataset.theme === "dark";
+  }
+
+  function themePalette() {
+    if (isDarkTheme()) {
+      return {
+        faceBacking: "#383631",
+        faceStroke: "#6d685e",
+        stickerStroke: "rgba(24, 23, 20, 0.65)",
+        ringStroke: "rgba(232, 229, 222, 0.18)",
+        seamStroke: "rgba(232, 229, 222, 0.3)",
+        faceEdgeStroke: "rgba(232, 229, 222, 0.52)",
+        nodeStroke: "rgba(232, 229, 222, 0.72)",
+      };
+    }
+    return {
+      faceBacking: "#d8d4cc",
+      faceStroke: colors.edge,
+      stickerStroke: "rgba(255,255,255,0.82)",
+      ringStroke: "rgba(24, 23, 20, 0.18)",
+      seamStroke: "rgba(24, 23, 20, 0.28)",
+      faceEdgeStroke: "rgba(24, 23, 20, 0.5)",
+      nodeStroke: colors.ink,
+    };
+  }
+
   function drawCube(state, originX, originY, scale) {
+    const palette = themePalette();
     const orbitAngle = state.reviewProgress * Math.PI * 2;
     const cameraYaw = -0.69 - orbitAngle;
     const cameraPitch = 0.52 + Math.sin(orbitAngle) * 0.2;
@@ -272,7 +300,7 @@
 
     renderedFaces.sort((a, b) => a.depth - b.depth);
     renderedFaces.forEach((face) => {
-      polygon(face.points, "#d8d4cc", colors.edge, Math.max(0.7, scale * 0.008));
+      polygon(face.points, palette.faceBacking, palette.faceStroke, Math.max(0.7, scale * 0.008));
       const center = face.points.reduce(
         (sum, point) => [sum[0] + point[0] / 4, sum[1] + point[1] / 4],
         [0, 0],
@@ -281,7 +309,7 @@
         center[0] + (point[0] - center[0]) * 0.82,
         center[1] + (point[1] - center[1]) * 0.82,
       ]);
-      polygon(inset, face.color, "rgba(255,255,255,0.82)", Math.max(1, scale * 0.012));
+      polygon(inset, face.color, palette.stickerStroke, Math.max(1, scale * 0.012));
     });
   }
 
@@ -389,7 +417,7 @@
 
   const graphTopology = createGraphTopology();
 
-  function drawTopologyEdge(edge, centerX, centerY, radius) {
+  function drawTopologyEdge(edge, centerX, centerY, radius, palette) {
     const from = graphSlotPoint(
       edge.from.faceKey,
       edge.from.row,
@@ -421,15 +449,16 @@
     } else {
       context.lineTo(to[0], to[1]);
     }
-    context.strokeStyle = edge.type === "seam" ? "rgba(24, 23, 20, 0.28)" : "rgba(24, 23, 20, 0.5)";
+    context.strokeStyle = edge.type === "seam" ? palette.seamStroke : palette.faceEdgeStroke;
     context.lineWidth = edge.type === "seam" ? Math.max(0.8, radius * 0.006) : Math.max(1, radius * 0.008);
     context.stroke();
   }
 
   function drawGraph(state, centerX, centerY, radius) {
+    const palette = themePalette();
     context.save();
     context.lineWidth = Math.max(0.8, radius * 0.006);
-    context.strokeStyle = "rgba(24, 23, 20, 0.18)";
+    context.strokeStyle = palette.ringStroke;
 
     for (let ring = 0; ring < 5; ring += 1) {
       context.beginPath();
@@ -450,7 +479,7 @@
       context.stroke();
     }
 
-    graphTopology.edges.forEach((edge) => drawTopologyEdge(edge, centerX, centerY, radius));
+    graphTopology.edges.forEach((edge) => drawTopologyEdge(edge, centerX, centerY, radius, palette));
 
     const nodeRadius = Math.max(3.8, radius * 0.035);
     const axisIndex = state.activeMove ? { x: 0, y: 1, z: 2 }[state.activeMove[0]] : -1;
@@ -485,7 +514,7 @@
       context.arc(x, y, nodeRadius, 0, Math.PI * 2);
       context.fillStyle = color;
       context.fill();
-      context.strokeStyle = colors.ink;
+      context.strokeStyle = palette.nodeStroke;
       context.lineWidth = Math.max(1.1, radius * 0.009);
       context.stroke();
     });
@@ -548,6 +577,9 @@
     updatePlayback();
   });
   visibilityObserver.observe(canvas);
+
+  const themeObserver = new MutationObserver(() => drawFrame(elapsed));
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   const resizeObserver = new ResizeObserver(resizeCanvas);
   resizeObserver.observe(canvas);

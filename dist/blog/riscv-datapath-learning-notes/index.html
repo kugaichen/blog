@@ -4,13 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fdfcf9" />
-    <meta name="description" content="记录体系结构学习中的图解与简短笔记，持续补充。" />
-    <title>体系结构学习笔记 — Kugai Chen</title>
+    <meta name="description" content="梳理单周期与五级流水线数据通路、load-use 旁路边界、记分牌硬件实现，以及从建立/保持时间到 Vivado 时序与流水切分的核心问题。" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="体系结构学习笔记：从 RISC-V 数据通路到时序与流水切分 — Kugai Chen" />
+    <meta property="og:description" content="梳理单周期与五级流水线数据通路、load-use 旁路边界、记分牌硬件实现，以及从建立/保持时间到 Vivado 时序与流水切分的核心问题。" />
+    <meta property="og:url" content="https://kugaichen.github.io/blog/blog/riscv-datapath-learning-notes/" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="application/rss+xml" title="Research Notes — Kugai Chen" href="../../rss.xml" />
+    <title>体系结构学习笔记：从 RISC-V 数据通路到时序与流水切分 — Kugai Chen</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Noto+Serif+SC:wght@400;600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Serif+4:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../../styles.css" />
     <link rel="stylesheet" href="../../article.css" />
+    <script src="../../site-ui.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#article">Skip to article</a>
@@ -20,54 +27,75 @@
         <a href="../../notes/">Notes</a>
         <a href="../../papers/">Map</a>
         <a href="../../#series">Series</a>
+        <span class="article-header-controls">
+          <button type="button" class="ui-control-btn" data-toggle-font aria-pressed="false">无衬线</button>
+          <button type="button" class="ui-control-btn" data-toggle-theme aria-pressed="false">暗色</button>
+        </span>
       </nav>
     </header>
+    <div class="reading-progress" aria-hidden="true"><div class="reading-progress-bar"></div></div>
 
     <main class="article-page" id="article">
       <header class="article-hero">
-        <p class="article-series">Inspiration</p>
-        <h1>体系结构学习笔记</h1>
-        <p class="article-byline"><span>Kugai Chen</span><time datetime="2026-10-31">October 31, 2026</time></p>
+        <p class="article-series"><a href="../../notes/?series=Inspiration">Inspiration</a></p>
+        <h1>体系结构学习笔记：从 RISC-V 数据通路到时序与流水切分</h1>
+        <p class="article-byline">
+          <span>Kugai Chen</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <time datetime="2026-10-31">October 31, 2026</time>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-stat">约 9 分钟阅读</span>
+        </p>
       </header>
       <div class="post-content-shell">
 
         <nav class="article-toc" aria-label="Table of contents">
           <details class="toc-disclosure" open>
-            <summary class="toc-heading"><span>目录</span><span class="toc-count">6 个章节</span><span class="toc-current"><span class="toc-current-title"></span><span class="toc-current-position"></span></span></summary>
+            <summary class="toc-heading"><span>目录</span><span class="toc-count">5 个章节</span><span class="toc-current"><span class="toc-current-title"></span><span class="toc-current-position"></span></span></summary>
             <ul><li><a href="#单周期微体系结构" data-section-title="单周期微体系结构">单周期微体系结构</a></li>
 <li><a href="#从单周期到流水线" data-section-title="从单周期到流水线">从单周期到流水线</a></li>
 <li><a href="#旁路的边界-load-use-hazard" data-section-title="旁路的边界">旁路的边界：load-use hazard</a><ul><li><a href="#ex-mem-中保存的是地址">EX/MEM 中保存的是地址</a></li><li><a href="#为什么不能直接使用本周期-mem-读出的数据">为什么不能直接使用本周期 MEM 读出的数据</a></li><li><a href="#停顿一个周期-再旁路">停顿一个周期，再旁路</a></li></ul></li>
-<li><a href="#记分牌的硬件实现" data-section-title="记分牌的硬件实现">记分牌的硬件实现</a></li>
-<li><a href="#从建立与保持时间到流水切分" data-section-title="从建立与保持时间到流水切分">从建立与保持时间到流水切分</a><ul><li><a href="#图-3-37-为什么输入已经变了-输出还没变">图 3.37｜为什么输入已经变了，输出还没变？</a></li><li><a href="#图-3-39-新值最迟什么时候要到">图 3.39｜新值最迟什么时候要到？</a></li><li><a href="#图-3-40-新值最早什么时候可以到">图 3.40｜新值最早什么时候可以到？</a></li><li><a href="#图-3-43-为什么越短的路径也可能出问题">图 3.43｜为什么越短的路径也可能出问题？</a></li><li><a href="#写-verilog-时-怎么知道有没有-hold-违例">写 Verilog 时，怎么知道有没有 hold 违例？</a></li><li><a href="#流水线切得更细-第一笔会更快吗">流水线切得更细，第一笔会更快吗？</a></li></ul></li>
-<li><a href="#代码里只多了一个-queueid-硬件为何天翻地覆" data-section-title="代码里只多了一个 [queueid]，硬件为何天翻地覆？">代码里只多了一个 [queueid]，硬件为何天翻地覆？</a><ul><li><a href="#1-单独存一个-freecount-到底换来了什么">1. 单独存一个 freecount，到底换来了什么？</a></li><li><a href="#2-同样是减一-为什么寄存器两拍做完-单端口-sram-要四拍">2. 同样是减一，为什么寄存器两拍做完，单端口 SRAM 要四拍？</a></li><li><a href="#3-既然-ff-这么直接-为什么不把整张表都用-ff">3. 既然 FF 这么直接，为什么不把整张表都用 FF？</a></li><li><a href="#4-回到-vivado-这个下标该落在哪里">4. 回到 Vivado：这个下标该落在哪里？</a></li></ul></li></ul>
+<li><a href="#记分牌的硬件实现-动态跟踪指令依赖" data-section-title="记分牌的硬件实现">记分牌的硬件实现：动态跟踪指令依赖</a></li>
+<li><a href="#从建立与保持时间到流水切分" data-section-title="从建立与保持时间到流水切分">从建立与保持时间到流水切分</a><ul><li><a href="#为什么输入已经变了-输出还没变-教材图-3-37">为什么输入已经变了，输出还没变？（教材图 3.37）</a></li><li><a href="#新值最迟什么时候要到-教材图-3-39">新值最迟什么时候要到？（教材图 3.39）</a></li><li><a href="#新值最早什么时候可以到-教材图-3-40">新值最早什么时候可以到？（教材图 3.40）</a></li><li><a href="#为什么越短的路径也可能出问题-教材图-3-43">为什么越短的路径也可能出问题？（教材图 3.43）</a></li><li><a href="#写-verilog-时-怎么知道有没有-hold-违例">写 Verilog 时，怎么知道有没有 hold 违例？</a></li><li><a href="#流水线切得更细-第一笔会更快吗">流水线切得更细，第一笔会更快吗？</a></li></ul></li></ul>
           </details>
         </nav>
         <article class="article-body">
+<blockquote class="article-abstract"><p><span class="annotation-label">导读：</span> 这是一组围绕处理器微体系结构与数字电路时序的图解笔记，重点回答学习过程中最容易卡壳的几个“为什么”：指令如何在单周期与五级流水线中走完数据通路、为什么寄存器编号匹配了仍不能消除 <code>load-use</code> 停顿、记分牌如何用两张小表动态追踪数据依赖，以及教科书里的建立/保持时间如何直接映射到 Vivado 报告与流水线切分决策。如果你更关注 RTL 中的数组如何映射到 FPGA 存储资源，可以继续阅读独立专题<a href="../queue-id-hardware-cost/">《代码里只多了一个 <code>[queue_id]</code>，硬件为何天翻地覆？》</a>。</p>
+</blockquote>
 <h2 id="单周期微体系结构"><a class="heading-anchor" href="#单周期微体系结构" aria-label="Link to this section">#</a>单周期微体系结构</h2>
-<p>以 <code>lw x6, -4(x9)</code> 为例，梳理取指、寄存器读取、立即数扩展、地址计算、访存和写回。具体分析见图中标注。</p>
+<p>在单周期处理器中，一条指令从取指到写回在同一个时钟周期内走完。以加载指令 <code>lw x6, -4(x9)</code> 为例，可以按 6 步追踪数据通路：</p>
+<ol>
+<li><strong>取指（Fetch）</strong>：PC 指向当前指令地址，从指令存储器读出 32 位机器码；同时 PC 走加法器计算下一条顺序指令地址（32 位定长指令下每次 <code>+4</code>）。</li>
+<li><strong>读寄存器（Register Read）</strong>：从指令中译出基址寄存器编号 <code>rs1 = x9</code>，从寄存器堆读出基址值。</li>
+<li><strong>立即数符号扩展（Sign-Extend）</strong>：把 12 位有符号偏移量 <code>-4</code> 符号扩展为 32 位，送往 ALU 第二个输入端。</li>
+<li><strong>计算有效地址（ALU）</strong>：ALU 将基址 <code>x9</code> 与 <code>-4</code> 相加，得到要访问的数据内存地址。</li>
+<li><strong>访存（Memory Read）</strong>：用该地址读取数据存储器中的 32 位字。</li>
+<li><strong>写回（Write-Back）</strong>：将读出的数据经写回多路选择器送回寄存器堆，在下一个时钟沿写入目标寄存器 <code>rd = x6</code>。</li>
+</ol>
 <figure><a class="article-image-link" href="figures/user-lw-datapath-enhanced.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/user-lw-datapath-enhanced.png" alt="单周期微体系结构：lw 指令的数据通路与个人批注" loading="lazy"></a><figcaption>单周期微体系结构：lw 指令的数据通路与个人批注</figcaption></figure>
-<p><a href="figures/user-lw-datapath-enhanced.png">查看大图</a></p>
-<p>补充说明：</p>
+<p>读图时注意三点细节：</p>
 <ul>
-<li>本例为32位指令，顺序执行时PC加4；图中“每次+1”应改为“每次+4”。</li>
-<li>图中编号是分析步骤，不代表时钟周期数。</li>
-<li>最后一幅是下一条 <code>sw x6, 8(x9)</code> 指令，展示的是写内存路径。</li>
+<li>本例为 32 位指令，顺序执行时 PC 每次加 4（图中手写标注的“每次 +1”应按字节编址理解为“每次 +4”）。</li>
+<li>图中序号表示逻辑执行步骤，在单周期实现中它们全部发生在同一时钟周期内，不代表多个时钟周期。</li>
+<li>图末附带的 <code>sw x6, 8(x9)</code> 展示了写内存路径：此时需要从寄存器堆同时读出基址 <code>x9</code> 与待写数据 <code>x6</code>，且无需写回寄存器堆。</li>
 </ul>
 <h2 id="从单周期到流水线"><a class="heading-anchor" href="#从单周期到流水线" aria-label="Link to this section">#</a>从单周期到流水线</h2>
-<p>记录无停顿的五级流水线中，写回数据与目标寄存器编号必须保持对应的问题。具体分析见图中标注。</p>
+<p>把单周期数据通路切分成五级流水线（<code>IF → ID → EX → MEM → WB</code>）后，同一时刻会有多条不同指令分别停留在不同阶段，这立刻引出一个经典问题：<strong>当一条指令终于走到 WB 阶段准备写回寄存器堆时，ID 阶段早就换成了另一条指令，目标寄存器编号 <code>rd</code> 该从哪来？</strong></p>
+<p>如果直接把 ID 阶段的 <code>rd</code> 连到寄存器堆写口，结果就会写进后面那条无关指令的目标寄存器里。解决办法很简单但至关重要：<strong>把每条指令自己的目标寄存器编号 <code>rd</code> 装进各级流水线寄存器（<code>ID/EX → EX/MEM → MEM/WB</code>）</strong>，让它一路伴随数据向后传递，直到 WB 阶段再一并送回寄存器堆的写地址端口。</p>
 <figure><a class="article-image-link" href="figures/user-pipeline-writeback-enhanced.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/user-pipeline-writeback-enhanced.png" alt="单周期变流水线：目标寄存器编号随指令传递" loading="lazy"></a><figcaption>单周期变流水线：目标寄存器编号随指令传递</figcaption></figure>
-<p><a href="figures/user-pipeline-writeback-enhanced.png">查看大图</a></p>
-<p>注：图中的“写回地址”指目标寄存器编号 <code>rd</code>，不是数据内存地址；它需要随指令经过各级流水线寄存器。</p>
+<blockquote>
+<p>图中标注的“写回地址”指的是目标寄存器编号 <code>rd</code>（5 位），不是数据内存地址；它必须与写回数据保持同拍对齐。</p>
+</blockquote>
 <h2 id="旁路的边界-load-use-hazard"><a class="heading-anchor" href="#旁路的边界-load-use-hazard" aria-label="Link to this section">#</a>旁路的边界：load-use hazard</h2>
-<p>学习旁路时留下一个问题：前一条 <code>lw</code> 已经进入 MEM，为什么不能直接把结果交给正在 EX 的下一条指令？</p>
-<p>这里采用教材中的五级流水线：<code>IF → ID → EX → MEM → WB</code>，访存在 MEM 阶段用一个周期完成，并支持从 MEM/WB 向 EX 旁路。</p>
+<p>学习流水线旁路（Forwarding / Bypassing）时，很容易留下一个疑问：既然前一条 <code>lw</code> 已经进入 MEM 阶段，为什么不能直接把它的结果旁路给正在 EX 阶段的下一条指令？</p>
+<p>这里采用教材中的五级流水线：<code>IF → ID → EX → MEM → WB</code>，访存在 MEM 阶段用一个周期完成，并支持从 <code>MEM/WB</code> 向 <code>EX</code> 旁路。</p>
 <h3 id="ex-mem-中保存的是地址"><a class="heading-anchor" href="#ex-mem-中保存的是地址" aria-label="Link to this section">#</a>EX/MEM 中保存的是地址</h3>
-<pre><code class="language-asm">lw  x5, 0(x1)
-add x6, x5, x3
-</code></pre>
-<p>假设 <code>x1 = 0x1000</code>、<code>x3 = 4</code>，从内存地址 <code>0x1000</code> 读出的32位数据为 <code>10</code>（十进制）。正确执行后应有 <code>x5 = 10</code>、<code>x6 = 14</code>。</p>
+<div class="code-block"><div class="code-header"><span>ASM</span><button type="button" class="code-copy-btn">复制</button></div><pre><code class="language-asm"><span class="tok-kw">lw</span>  <span class="tok-type">x5</span>, <span class="tok-num">0</span>(<span class="tok-type">x1</span>)
+<span class="tok-kw">add</span> <span class="tok-type">x6</span>, <span class="tok-type">x5</span>, <span class="tok-type">x3</span>
+</code></pre></div>
+<p>假设 <code>x1 = 0x1000</code>、<code>x3 = 4</code>，从内存地址 <code>0x1000</code> 读出的 32 位数据为 <code>10</code>（十进制）。正确执行后应有 <code>x5 = 10</code>、<code>x6 = 14</code>。</p>
 <p><code>lw</code> 在 EX 阶段算出的是有效地址 <code>0x1000</code>，到 MEM 阶段才读取该地址中的数据。因此，当 <code>lw</code> 在 MEM、后一条 <code>add</code> 试图进入 EX 时：</p>
-<table>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>检查项</th>
@@ -75,36 +103,36 @@ add x6, x5, x3
 </tr>
 </thead>
 <tbody><tr>
-<td>EX/MEM 中的目标寄存器编号</td>
+<td><code>EX/MEM</code> 中的目标寄存器编号</td>
 <td><code>rd = 5</code>，与 <code>add.rs1</code> 匹配</td>
 </tr>
 <tr>
-<td>EX/MEM 中的 ALU 结果</td>
-<td>地址 <code>0x1000</code></td>
+<td><code>EX/MEM</code> 中的 ALU 结果</td>
+<td>内存地址 <code>0x1000</code></td>
 </tr>
 <tr>
 <td><code>add</code> 真正需要的操作数</td>
 <td>内存中读出的数据 <code>10</code></td>
 </tr>
-</tbody></table>
-<p>如果只因寄存器编号匹配，就把 EX/MEM 中的 ALU 结果旁路给 <code>add</code>，实际计算会变成：</p>
-<pre><code class="language-text">错误旁路：x6 = 0x1000 + 4 = 0x1004
+</tbody></table></div>
+<p>如果只因为寄存器编号匹配，就把 <code>EX/MEM</code> 中的 ALU 结果旁路给 <code>add</code>，实际计算就会出错：</p>
+<div class="code-block"><div class="code-header"><span>TEXT</span><button type="button" class="code-copy-btn">复制</button></div><pre><code class="language-text">错误旁路：x6 = 0x1000 + 4 = 0x1004
 正确结果：x6 = 10 + 4     = 14
-</code></pre>
-<p>寄存器编号匹配只能说明存在依赖，还要确认旁路来源中保存的是这条指令需要的值。</p>
+</code></pre></div>
+<p>寄存器编号匹配只能说明存在数据依赖，硬件还必须确认旁路来源中保存的是这条指令真正需要的值。</p>
 <h3 id="为什么不能直接使用本周期-mem-读出的数据"><a class="heading-anchor" href="#为什么不能直接使用本周期-mem-读出的数据" aria-label="Link to this section">#</a>为什么不能直接使用本周期 MEM 读出的数据</h3>
-<p>对 <code>add</code>、<code>sub</code> 这类算术指令，EX 结束时已经得到待写回的运算结果；对 <code>lw</code>，还要继续经过 MEM 才能取得待写回的数据。</p>
-<p>当前五级设计没有把“本周期读取内存，再用读出值完成本周期 ALU 运算”串成一条执行路径。若专门增加这种路径，就要重新评估内存读取与 ALU 运算串联后的时序，不能沿用当前设计的时钟周期假设。</p>
-<p>所以，在这里，旁路本身不能消除紧邻的 load-use 依赖，需要先停顿一个周期。</p>
+<p>对 <code>add</code>、<code>sub</code> 这类算术指令，EX 结束时就已经得到待写回的运算结果；对 <code>lw</code>，必须继续经过 MEM 才能取得待写回的数据。</p>
+<p>当前五级设计没有把“本周期读取内存，再用读出值完成本周期 ALU 运算”串成一条组合路径。若强行增加这条串联路径，会大幅拉长关键路径，必须重新拉长时钟周期，得不偿失。</p>
+<p>因此，旁路本身无法消除紧邻的 <code>load-use</code> 依赖，必须先停顿一个周期。</p>
 <h3 id="停顿一个周期-再旁路"><a class="heading-anchor" href="#停顿一个周期-再旁路" aria-label="Link to this section">#</a>停顿一个周期，再旁路</h3>
-<p>让 <code>add</code> 留在 ID，并向 EX 插入一个气泡；<code>lw</code> 继续向后执行。处理后的关键周期如下：</p>
-<table>
+<p>硬件的做法是让 <code>add</code> 留在 ID 阶段，并向 EX 插入一个气泡（Bubble / NOP）；<code>lw</code> 继续向后执行。处理后的关键周期如下：</p>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>指令</th>
-<th>第3周期</th>
-<th>第4周期</th>
-<th>第5周期</th>
+<th>第 3 周期</th>
+<th>第 4 周期</th>
+<th>第 5 周期</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -119,19 +147,22 @@ add x6, x5, x3
 <td>ID：保持，尚未进入 EX</td>
 <td>EX：计算 <code>10 + 4</code></td>
 </tr>
-</tbody></table>
-<p>第4周期的 EX 阶段是气泡。到第5周期，加载结果 <code>10</code> 已保存在 MEM/WB 中，可以旁路到 <code>add</code> 的 ALU 输入 A，正确算出 <code>14</code>。停顿时前面的取指也需要保持，让等待中的指令不被覆盖。</p>
-<p><strong>本例的处理是“停顿一个周期，再旁路”。</strong> 如果两条指令之间原本就有一条无关指令，使 <code>add</code> 到第5周期才进入 EX，则在相同假设下无需额外停顿，仍可从 MEM/WB 取得加载结果。</p>
-<p>本节数值与指令来自学习讨论；五级流水线的加载依赖及停顿机制参见<a class="external-reference" href="https://pages.hmc.edu/harris/class/e85/DDCArv_Ch7.pdf#page=118" target="_blank" rel="noreferrer">Harris 第7章配套讲义，第118–120页</a>。</p>
-<p>图源：Harris《Digital Design and Computer Architecture: RISC-V Edition》相关教学数据通路，个人整理与批注。</p>
-<h2 id="记分牌的硬件实现"><a class="heading-anchor" href="#记分牌的硬件实现" aria-label="Link to this section">#</a>记分牌的硬件实现</h2>
-<figure><a class="article-image-link" href="figures/scoreboard-hardware.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/scoreboard-hardware.png" alt="带记分牌的处理器结构，左侧为寄存器堆，右侧为功能单元，下方为记分牌" loading="lazy"></a><figcaption>带记分牌的处理器结构，左侧为寄存器堆，右侧为功能单元，下方为记分牌</figcaption></figure>
-<p>图按 Hennessy 与 Patterson《Computer Architecture: A Quantitative Approach》第 6 版附录 C §C.7 的教材图清晰化。上方数据总线传输操作数和运算结果，下方控制／状态线在记分牌、寄存器堆和功能单元之间传递状态与控制信号。<a class="external-reference" href="https://shop.elsevier.com/books/book-companion/9780128119051" target="_blank" rel="noreferrer">教材配套页</a></p>
-<pre><code class="language-asm">fmul.d f0, f2, f4    # 乘法单元 MUL0 将结果写入 f0
-fadd.d f6, f0, f8    # 加法单元 ADD0 要读 f0 和 f8
-</code></pre>
-<p><strong>发射时查表并锁存。</strong> 乘法发射后，寄存器写者表中 <code>writer[f0] = MUL0</code>。本例假设 <code>f8</code> 已就绪。加法译码后，组合逻辑用 <code>f0</code>、<code>f8</code> 和 <code>f6</code> 的寄存器编号并行查表。若 <code>ADD0</code> 空闲且 <code>f6</code> 没有在途写者，加法在时钟沿占用 <code>ADD0</code>。这次发射在同一个时钟沿更新两张表。</p>
-<table>
+</tbody></table></div>
+<p>第 4 周期的 EX 阶段是气泡。到第 5 周期，加载结果 <code>10</code> 已保存在 <code>MEM/WB</code> 中，可以旁路到 <code>add</code> 的 ALU 输入端，正确算出 <code>14</code>。停顿时，前面的 PC 与 <code>IF/ID</code> 也需要同步保持，避免等待中的指令被覆盖。</p>
+<p><strong>本例的处理是“停顿一个周期，再旁路”。</strong> 如果两条指令之间原本就隔着一条无关指令，使 <code>add</code> 到第 5 周期才进入 EX，则在相同假设下无需额外停顿，直接从 <code>MEM/WB</code> 旁路即可。</p>
+<p>参考：<a class="external-reference" href="https://pages.hmc.edu/harris/class/e85/DDCArv_Ch7.pdf#page=118" target="_blank" rel="noreferrer">Harris 第 7 章配套讲义，第 118–120 页</a>；图源整理自 Harris《Digital Design and Computer Architecture: RISC-V Edition》。</p>
+<h2 id="记分牌的硬件实现-动态跟踪指令依赖"><a class="heading-anchor" href="#记分牌的硬件实现-动态跟踪指令依赖" aria-label="Link to this section">#</a>记分牌的硬件实现：动态跟踪指令依赖</h2>
+<p>在简单的五级顺序流水线里，只要前面一条慢速指令（例如多周期浮点乘法）卡住，后面即使毫无关系的指令也只能排队干等。<strong>记分牌（Scoreboard）</strong> 是一套经典的硬件集中记账机制：它在寄存器堆与功能单元之外维护两张小表——<strong>功能单元状态表</strong>（记录各运算器是否空闲、源操作数是否就绪）和<strong>寄存器写者表</strong>（记录每个寄存器正等待哪个运算器写回）。这样后续指令虽然顺序发射，但只要各自的操作数就绪，就能独立读数并乱序执行。</p>
+<figure><a class="article-image-link" href="figures/scoreboard-hardware.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/scoreboard-hardware.png" alt="带记分牌的处理器结构：左侧为寄存器堆，右侧为功能单元，下方为记分牌" loading="lazy"></a><figcaption>带记分牌的处理器结构：左侧为寄存器堆，右侧为功能单元，下方为记分牌</figcaption></figure>
+<p>上图按 Hennessy 与 Patterson《Computer Architecture: A Quantitative Approach》第 6 版附录 C §C.7 清晰化。上方数据总线传输操作数和运算结果，下方控制／状态线在记分牌、寄存器堆和功能单元之间传递状态与控制信号（<a class="external-reference" href="https://shop.elsevier.com/books/book-companion/9780128119051" target="_blank" rel="noreferrer">教材配套页</a>）。</p>
+<p>下面用两条存在写后读（RAW）依赖的浮点指令，看两张表如何在时钟沿上协同：</p>
+<div class="code-block"><div class="code-header"><span>ASM</span><button type="button" class="code-copy-btn">复制</button></div><pre><code class="language-asm"><span class="tok-kw">fmul.d</span> <span class="tok-type">f0</span>, <span class="tok-type">f2</span>, <span class="tok-type">f4</span>    <span class="tok-com"># 乘法单元 MUL0 将结果写入 f0</span>
+<span class="tok-kw">fadd.d</span> <span class="tok-type">f6</span>, <span class="tok-type">f0</span>, <span class="tok-type">f8</span>    <span class="tok-com"># 加法单元 ADD0 要读 f0 和 f8</span>
+</code></pre></div>
+<ol>
+<li><strong>发射时查表并锁存。</strong> 乘法发射后，寄存器写者表中记录 <code>writer[f0] = MUL0</code>（假设 <code>f8</code> 已就绪）。加法译码后，组合逻辑用 <code>f0</code>、<code>f8</code>、<code>f6</code> 的编号并行查表；若 <code>ADD0</code> 空闲且 <code>f6</code> 没有在途写者（无 WAW 冲突），加法在时钟沿占用 <code>ADD0</code> 并同步更新两张表：</li>
+</ol>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>写入位置</th>
@@ -144,44 +175,46 @@ fadd.d f6, f0, f8    # 加法单元 ADD0 要读 f0 和 f8
 </tr>
 <tr>
 <td>寄存器写者表的 <code>f6</code> 项</td>
-<td><code>writer[f6] = ADD0</code>。后续读取 <code>f6</code> 的指令可以查到生产者。</td>
+<td><code>writer[f6] = ADD0</code>。后续读取 <code>f6</code> 的指令据此查到生产者。</td>
 </tr>
-</tbody></table>
-<p><strong>写回时匹配生产者。</strong> <code>MUL0</code> 实际把结果写入寄存器堆时，记分牌收到实际写回信号和单元编号。比较器将编号与各个等待标签比较。<code>ADD0</code> 的第一个源匹配 <code>MUL0</code>，所以在写回沿被标为就绪。<code>f0</code> 的在途写者记录同时清除。</p>
-<p><strong>操作数就绪后驱动读端口。</strong> 当 <code>ADD0</code> 仍处于等待读取状态、两个源都就绪且读端口授权给它，记分牌用锁存的 <code>f0</code>、<code>f8</code> 编号选择寄存器堆读地址。两个操作数经数据总线送到 <code>ADD0</code>，加法随后进入执行。</p>
+</tbody></table></div>
+<ol start="2">
+<li><strong>写回时匹配生产者。</strong> 当 <code>MUL0</code> 把结果写回寄存器堆时，记分牌收到写回信号与单元编号，比较器将其与所有等待标签并行比对。<code>ADD0</code> 的第一个源匹配 <code>MUL0</code>，因此在写回沿被标为就绪，同时清除 <code>f0</code> 的在途写者记录。</li>
+<li><strong>操作数就绪后驱动读端口。</strong> 当 <code>ADD0</code> 处于等待读取状态、两个源都就绪且获得读端口授权时，记分牌用锁存的 <code>f0</code>、<code>f8</code> 编号选择寄存器堆读地址，将两个操作数经数据总线送往 <code>ADD0</code>，加法随即开始执行。</li>
+</ol>
 <h2 id="从建立与保持时间到流水切分"><a class="heading-anchor" href="#从建立与保持时间到流水切分" aria-label="Link to this section">#</a>从建立与保持时间到流水切分</h2>
-<p>两个寄存器用同一个时钟。每到上升沿，R2 采样输入端已有的数据，R1 同时采样自己的输入，随后从 Q 端送出下一笔。R1 发出的新值<strong>不能太早到</strong>，否则会干扰 R2 这一次采样。它也<strong>不能太晚到</strong>，否则会错过下一次采样。</p>
-<h3 id="图-3-37-为什么输入已经变了-输出还没变"><a class="heading-anchor" href="#图-3-37-为什么输入已经变了-输出还没变" aria-label="Link to this section">#</a>图 3.37｜为什么输入已经变了，输出还没变？</h3>
-<figure><a class="article-image-link" href="figures/timing-337-book.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/timing-337-book.png" alt="图 3.37 单个触发器的建立和保持窗口，以及输出的最早变化和最晚稳定时刻" loading="lazy"></a><figcaption>图 3.37 单个触发器的建立和保持窗口，以及输出的最早变化和最晚稳定时刻</figcaption></figure>
-<p>先看输入 D。它在上升沿前要提前稳定 <code>t_setup</code>，在沿后还要保持 <code>t_hold</code>。再看输出 Q。触发器在上升沿采到的数据，最早经过 <code>t_ccq</code> 才会影响 Q，最迟经过 <code>t_pcq</code> 后 Q 会稳定。</p>
-<p>图里 D 的保持窗口早于 Q 的最早变化时刻结束，所以 D 可以为下一拍变化，这一拍采到的值随后才反映到 Q 上。两者都从同一个上升沿计时，分别看的是输入和输出。</p>
-<h3 id="图-3-39-新值最迟什么时候要到"><a class="heading-anchor" href="#图-3-39-新值最迟什么时候要到" aria-label="Link to this section">#</a>图 3.39｜新值最迟什么时候要到？</h3>
-<figure><a class="article-image-link" href="figures/timing-339-book.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/timing-339-book.png" alt="图 3.39 从 R1 的当前上升沿算到 R2 的下一上升沿" loading="lazy"></a><figcaption>图 3.39 从 R1 的当前上升沿算到 R2 的下一上升沿</figcaption></figure>
-<p>从图的右边往左看。R2 在<strong>下一个上升沿</strong>采样，所以 D₂ 最晚要在 <code>T_c − t_setup</code> 时稳定。再扣掉 R1 从当前沿到 Q₁ 稳定所需的 <code>t_pcq</code>，剩下的就是组合逻辑可用的时间。</p>
-<p><strong>为什么这里用减法？</strong> 因为在算预算。实际组合逻辑的最大延迟要满足 <code>t_pd ≤ T_c − t_pcq − t_setup</code>。刚好用完预算时才取等号。</p>
-<h3 id="图-3-40-新值最早什么时候可以到"><a class="heading-anchor" href="#图-3-40-新值最早什么时候可以到" aria-label="Link to this section">#</a>图 3.40｜新值最早什么时候可以到？</h3>
-<figure><a class="article-image-link" href="figures/timing-340-book.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/timing-340-book.png" alt="图 3.40 从当前上升沿追踪 R1 的变化最早何时抵达 R2" loading="lazy"></a><figcaption>图 3.40 从当前上升沿追踪 R1 的变化最早何时抵达 R2</figcaption></figure>
-<p>这次看<strong>左边的上升沿</strong>。R2 此刻要采到 D₂ 的旧值，所以 D₂ 至少要保持到 <code>t_hold</code>。同一个沿，R1 已经开始发出新数据。Q₁ 最早经过 <code>t_ccq</code> 会动，变化再经过组合逻辑的最小延迟 <code>t_cd</code> 才可能到达 D₂。时钟沿对齐时，保持约束就是 <code>t_ccq + t_cd ≥ t_hold</code>。图 3.40 里，D₂ 的第一处交叉在 <code>t_hold</code> 箭头终点右边，所以这条路径满足保持要求。</p>
-<p><strong>这和图 3.37 矛盾吗？</strong> 如果图 3.37 画的是 R2，它的 Q 是 R2 自己的输出 Q₂。图 3.40 要计算 R2 的输入 D₂ 何时受影响，所以从上游 R1 的输出 Q₁ 算起。</p>
-<h3 id="图-3-43-为什么越短的路径也可能出问题"><a class="heading-anchor" href="#图-3-43-为什么越短的路径也可能出问题" aria-label="Link to this section">#</a>图 3.43｜为什么越短的路径也可能出问题？</h3>
-<figure><a class="article-image-link" href="figures/timing-343-book.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/timing-343-book.png" alt="图 3.43 多路径时序，含一般波形、关键路径和最短路径三个面板" loading="lazy"></a><figcaption>图 3.43 多路径时序，含一般波形、关键路径和最短路径三个面板</figcaption></figure>
+<p>两个寄存器共用同一个时钟。每到上升沿，下游寄存器 R2 采样输入端已有的数据，上游寄存器 R1 同时采样自己的输入并从 Q 端送出下一笔。因此，R1 发出的新值<strong>不能太早到</strong>，否则会破坏 R2 这一次采样（Hold 违例）；也<strong>不能太晚到</strong>，否则会错过下一次采样（Setup 违例）。</p>
+<h3 id="为什么输入已经变了-输出还没变-教材图-3-37"><a class="heading-anchor" href="#为什么输入已经变了-输出还没变-教材图-3-37" aria-label="Link to this section">#</a>为什么输入已经变了，输出还没变？（教材图 3.37）</h3>
+<figure><a class="article-image-link" href="figures/timing-337-book.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/timing-337-book.png" alt="单个触发器的建立和保持窗口，以及输出的最早变化和最晚稳定时刻（教材图 3.37）" loading="lazy"></a><figcaption>单个触发器的建立和保持窗口，以及输出的最早变化和最晚稳定时刻（教材图 3.37）</figcaption></figure>
+<p>先看输入 D：它在上升沿前要提前稳定 <code>t_setup</code>，在沿后还要保持 <code>t_hold</code>。再看输出 Q：触发器在上升沿采到的数据，最早经过 <code>t_ccq</code>（contamination delay）才会影响 Q，最迟经过 <code>t_pcq</code>（propagation delay）后 Q 才稳定。</p>
+<p>图中 D 的保持窗口早于 Q 的最早变化时刻结束，因此 D 可以为下一拍提前变化，这一拍采到的值随后才反映到 Q 上。两者都从同一个上升沿计时，分别描述的是输入约束与输出响应。</p>
+<h3 id="新值最迟什么时候要到-教材图-3-39"><a class="heading-anchor" href="#新值最迟什么时候要到-教材图-3-39" aria-label="Link to this section">#</a>新值最迟什么时候要到？（教材图 3.39）</h3>
+<figure><a class="article-image-link" href="figures/timing-339-book.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/timing-339-book.png" alt="从 R1 的当前上升沿算到 R2 的下一上升沿（教材图 3.39）" loading="lazy"></a><figcaption>从 R1 的当前上升沿算到 R2 的下一上升沿（教材图 3.39）</figcaption></figure>
+<p>从图右往左倒推：R2 在<strong>下一个上升沿</strong>采样，所以 D₂ 最晚要在 <code>T_c − t_setup</code> 时稳定；再扣掉 R1 从当前沿到 Q₁ 稳定所需的 <code>t_pcq</code>，剩下的就是组合逻辑可用的时间预算。</p>
+<p><strong>为什么这里用减法？</strong> 因为我们在算组合逻辑的时间预算。实际组合逻辑的最大延迟必须满足 <code>t_pd ≤ T_c − t_pcq − t_setup</code>，刚好用完预算时取等号。</p>
+<h3 id="新值最早什么时候可以到-教材图-3-40"><a class="heading-anchor" href="#新值最早什么时候可以到-教材图-3-40" aria-label="Link to this section">#</a>新值最早什么时候可以到？（教材图 3.40）</h3>
+<figure><a class="article-image-link" href="figures/timing-340-book.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/timing-340-book.png" alt="从当前上升沿追踪 R1 的变化最早何时抵达 R2（教材图 3.40）" loading="lazy"></a><figcaption>从当前上升沿追踪 R1 的变化最早何时抵达 R2（教材图 3.40）</figcaption></figure>
+<p>这次看<strong>左边的上升沿</strong>：R2 此刻要稳稳采到 D₂ 的旧值，所以 D₂ 至少要保持到 <code>t_hold</code>。同一个沿，R1 已开始发出新数据：Q₁ 最早经过 <code>t_ccq</code> 开始变化，再经过组合逻辑的最短路径 <code>t_cd</code> 才可能抵达 D₂。时钟沿对齐时，保持约束为 <code>t_ccq + t_cd ≥ t_hold</code>。图中 D₂ 的第一处交叉落在 <code>t_hold</code> 终点右侧，说明满足保持要求。</p>
+<p><strong>这和图 3.37 矛盾吗？</strong> 不矛盾。如果图 3.37 画的是 R2，它的 Q 是 R2 自己的输出 Q₂；而图 3.40 计算的是 R2 的输入 D₂ 何时受上游影响，因此从 R1 的输出 Q₁ 起算。</p>
+<h3 id="为什么越短的路径也可能出问题-教材图-3-43"><a class="heading-anchor" href="#为什么越短的路径也可能出问题-教材图-3-43" aria-label="Link to this section">#</a>为什么越短的路径也可能出问题？（教材图 3.43）</h3>
+<figure><a class="article-image-link" href="figures/timing-343-book.png" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/timing-343-book.png" alt="多路径时序，含一般波形、关键路径和最短路径三个面板（教材图 3.43）" loading="lazy"></a><figcaption>多路径时序，含一般波形、关键路径和最短路径三个面板（教材图 3.43）</figcaption></figure>
 <ul>
-<li><strong>(a) 先看阴影的两头。</strong> 左边界表示信号最早可能开始变，右边界表示最迟能稳定。一个节点可以被多条路径影响。</li>
-<li><strong>(b) 看最长路径。</strong> 沿 <code>A → n₁ → X′ → Y′</code>，上游输出最迟在 <code>80 ps</code> 稳定，再过三个门各 <code>40 ps</code>，Y′ 到 <code>200 ps</code> 才稳定。下一个上升沿在 <code>250 ps</code>，正好留出 <code>50 ps</code> 的建立时间。</li>
-<li><strong>(c) 看最短路径。</strong> 当 <code>A = 0</code> 且 C 从 <code>0</code> 变为 <code>1</code> 时，C 最早在 <code>30 ps</code> 变化，再过一个门的 <code>25 ps</code>，X′ 在 <code>55 ps</code> 就可能离开旧值。接收端要它保持到 <code>60 ps</code>，所以 hold slack 是 <code>55 − 60 = −5 ps</code>。</li>
+<li><strong>(a) 先看阴影的两头。</strong> 左边界表示信号最早可能开始变，右边界表示最迟稳定。一个节点往往受多条路径共同影响。</li>
+<li><strong>(b) 看最长路径（决定 Setup）。</strong> 沿 <code>A → n₁ → X′ → Y′</code>，上游输出最迟在 <code>80 ps</code> 稳定，再过三个门各 <code>40 ps</code>，Y′ 到 <code>200 ps</code> 才稳定；下一上升沿在 <code>250 ps</code>，正好留出 <code>50 ps</code> 建立时间。</li>
+<li><strong>(c) 看最短路径（决定 Hold）。</strong> 当 <code>A = 0</code> 且 C 从 <code>0</code> 变 <code>1</code> 时，C 最早在 <code>30 ps</code> 变化，再过一个门的 <code>25 ps</code>，X′ 在 <code>55 ps</code> 就可能离开旧值。接收端要求保持到 <code>60 ps</code>，于是 <code>hold slack = 55 − 60 = −5 ps</code>，出现保持违例。</li>
 </ul>
-<p>图 3.37、3.39、3.40 和 3.43 取自 Harris &amp; Harris 的 <em>Digital Design and Computer Architecture: RISC-V Edition</em> §3.5。 <a class="external-reference" href="https://pages.hmc.edu/harris/ddca/ddcarv.html" target="_blank" rel="noreferrer">教材原版图集</a></p>
+<p>上述四图取自 Harris &amp; Harris《Digital Design and Computer Architecture: RISC-V Edition》§3.5（<a class="external-reference" href="https://pages.hmc.edu/harris/ddca/ddcarv.html" target="_blank" rel="noreferrer">教材原版图集</a>）。</p>
 <h3 id="写-verilog-时-怎么知道有没有-hold-违例"><a class="heading-anchor" href="#写-verilog-时-怎么知道有没有-hold-违例" aria-label="Link to this section">#</a>写 Verilog 时，怎么知道有没有 hold 违例？</h3>
-<pre><code class="language-verilog">always @(posedge clk) begin
+<div class="code-block"><div class="code-header"><span>VERILOG</span><button type="button" class="code-copy-btn">复制</button></div><pre><code class="language-verilog"><span class="tok-kw">always</span> @(<span class="tok-kw">posedge</span> clk) <span class="tok-kw">begin</span>
     q1 &lt;= din;
     q2 &lt;= q1;
-end
-</code></pre>
-<p>RTL 仿真里，<code>q2</code> 在上升沿读的是沿前的 <code>q1</code>。实际电路能否可靠采到这个旧值，要在布局布线后看 Vivado 的 <strong>Hold（Min Delay）</strong>，沿 <code>q1.Q → q2.D</code> 查最早到达时间和保持截止时间。报告也会算上两端的时钟路径。 <a class="external-reference" href="https://docs.amd.com/r/en-US/ug906-vivado-design-analysis/Timing-Path-Details" target="_blank" rel="noreferrer">Vivado 时序路径明细</a></p>
-<p><strong>Hold 余量大也不好吗？缓冲器怎么加？</strong> 正的 hold 余量越大，最早到达时间离保持截止越远。如果靠增加数据路径延迟获得这些余量，还要确认新值能按时赶到下一拍。普通 Verilog 的 <code>assign q1_buf = q1;</code> 只是连线，综合可能把它折叠。Vivado 可以绕线，或在物理优化时插入实现恒等逻辑的 <code>LUT1</code>。它增加的是传播时间，数据依然在原来的时钟沿采样。实际增加多少，以实现后的 setup 和 hold 报告为准。 <a class="external-reference" href="https://docs.amd.com/r/2023.2-English/ug949-vivado-design-methodology/Fixing-Large-Hold-Violations-Prior-to-Routing" target="_blank" rel="noreferrer">Vivado 保持修复</a></p>
+<span class="tok-kw">end</span>
+</code></pre></div>
+<p>RTL 功能仿真里，<code>q2</code> 在上升沿总是理想地读到沿前的 <code>q1</code>。但实际电路能否可靠采到旧值，必须在布局布线后查看 Vivado 的 <strong>Hold（Min Delay）</strong> 报告，沿 <code>q1.Q → q2.D</code> 核对最早到达时间与保持截止时间（报告同时计入两端时钟偏斜）。参见 <a class="external-reference" href="https://docs.amd.com/r/en-US/ug906-vivado-design-analysis/Timing-Path-Details" target="_blank" rel="noreferrer">Vivado 时序路径明细</a>。</p>
+<p><strong>Hold 余量大也不好吗？缓冲器怎么加？</strong> 正的 hold 余量越大，最早到达时间离保持截止越安全；但如果靠拉长数据路径来换余量，就要同时确认新值仍能按时赶到下一拍（不伤 Setup）。普通 Verilog 里的 <code>assign q1_buf = q1;</code> 只是连线，综合器通常会折叠掉。Vivado 修复 hold 违例时往往选择绕线，或在物理优化阶段插入恒等逻辑 <code>LUT1</code>——它只增加传播延迟，数据仍在原时钟沿采样。参见 <a class="external-reference" href="https://docs.amd.com/r/2023.2-English/ug949-vivado-design-methodology/Fixing-Large-Hold-Violations-Prior-to-Routing" target="_blank" rel="noreferrer">Vivado 保持修复</a>。</p>
 <h3 id="流水线切得更细-第一笔会更快吗"><a class="heading-anchor" href="#流水线切得更细-第一笔会更快吗" aria-label="Link to this section">#</a>流水线切得更细，第一笔会更快吗？</h3>
-<p>三段逻辑依次耗时 <code>2 / 3 / 1 ns</code>，每一级还要留出 <code>0.2 ns</code> 给时钟到输出和建立时间。假设请求相互独立、每拍都能接收、保持约束已满足。</p>
-<table>
+<p>假设三段组合逻辑依次耗时 <code>2 / 3 / 1 ns</code>，每一级还要额外留出 <code>0.2 ns</code> 给触发器开销（<code>t_pcq + t_setup</code>）。假定请求相互独立、每拍都能接收且保持约束满足：</p>
+<div class="table-scroll"><table>
 <thead>
 <tr>
 <th>指标</th>
@@ -204,63 +237,39 @@ end
 <td align="right"><code>1 拍 = 4.2 ns</code></td>
 <td align="right"><code>1 拍 = 3.2 ns</code></td>
 </tr>
-</tbody></table>
-<p><strong>为什么首笔延迟还要算到采样沿？</strong> 以两级为例，输出寄存器的 D 端要在 <code>8.4 ns − t_setup</code> 前稳定，输出寄存器在 <code>8.4 ns</code> 采样。若要等到它的 Q 端稳定，还要加上输出寄存器的时钟到输出延迟。</p>
-<p><strong>为什么 II 只有一拍？</strong> 两级方案中，第一笔在 <code>0 ns</code> 进入。到 <code>4.2 ns</code>，级间寄存器接住第一笔的中间结果，输入寄存器同时接住第二笔。接下来两个级各忙一笔。第一笔走完全程要两拍，前后两笔进来的间隔只有一拍。</p>
-<p>从空流水线连续送入 <code>N</code> 笔，最后一笔的采样时间等于 <code>首笔延迟 + (N−1) × II</code>。两级先出第一笔，三级每多一笔追回 <code>1.0 ns</code>。到 <strong>第 3 笔</strong>，三级在 <code>16.0 ns</code> 完成，两级在 <code>16.8 ns</code> 完成。</p>
-<h2 id="代码里只多了一个-queueid-硬件为何天翻地覆"><a class="heading-anchor" href="#代码里只多了一个-queueid-硬件为何天翻地覆" aria-label="Link to this section">#</a>代码里只多了一个 <code>[queue_id]</code>，硬件为何天翻地覆？</h2>
-<p>写一个 <code>free_count</code>，减法器的输入接哪根线，画 RTL 时就定了。把它改成 <code>count[queue_id]</code>，减法器还是那一个，可这次连哪一项，要等运行时的 <code>queue_id</code> 才知道。这对中括号最后会落成什么硬件？</p>
-<h3 id="1-单独存一个-freecount-到底换来了什么"><a class="heading-anchor" href="#1-单独存一个-freecount-到底换来了什么" aria-label="Link to this section">#</a>1. 单独存一个 free_count，到底换来了什么？</h3>
-<p>一个缓冲池有 1024 个槽。每次问“还剩几个”，可以现场数占用位图中的零，也可以花 11 位保存 <code>free_count</code>（取值 0～1024），查询时直接读数。省掉的统计工作挪到了更新端：成功分配减一，成功释放加一。哪怕两笔分配拿走不同的槽，它们也要改同一个数。这个数能跟上每拍一笔的请求吗？</p>
-<h3 id="2-同样是减一-为什么寄存器两拍做完-单端口-sram-要四拍"><a class="heading-anchor" href="#2-同样是减一-为什么寄存器两拍做完-单端口-sram-要四拍" aria-label="Link to this section">#</a>2. 同样是减一，为什么寄存器两拍做完，单端口 SRAM 要四拍？</h3>
-<p>假设当前还剩 8 个槽，连续两次分配。单端口同步 SRAM 每拍只能读或写一次，读出的数下一拍可用，没有缓存或旁路。FF 方案里，减法器能在一个周期内算完。</p>
-<figure><a class="article-image-link" href="counter-update-cycles.svg" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="counter-update-cycles.svg" alt="四拍对齐：单端口 SRAM 依次读 8、写 7、读 7、写 6；FF 前两拍就完成两次减一。" loading="lazy"></a><figcaption>四拍对齐：单端口 SRAM 依次读 8、写 7、读 7、写 6；FF 前两拍就完成两次减一。</figcaption></figure>
-<p>FF 把当前值一直“挂在门外”：Q 端连着减法器，时钟沿到来前，输入端 D 已经是 7；沿上一采样，Q 变成 7，减法器接着算 6。SRAM 像库房，先递地址取出 8，再用同一个窗口把 7 存回去。每笔占两次端口，吞吐上限就是 <strong>0.5 笔/拍</strong>；图中的 FF 路径是 <strong>1 笔/拍</strong>。换成纳秒，还得看两个实现各自能跑多快。</p>
-<h3 id="3-既然-ff-这么直接-为什么不把整张表都用-ff"><a class="heading-anchor" href="#3-既然-ff-这么直接-为什么不把整张表都用-ff" aria-label="Link to this section">#</a>3. 既然 FF 这么直接，为什么不把整张表都用 FF？</h3>
-<p>现在有 1024 个队列，每队列一个 32 位计数，合计 <strong>4 KB</strong>。全用 FF，光存数据就要 32,768 个。还有一笔容易漏算的账：这些 FF 同时往外送数，谁把指定队列的那个字挑出来？</p>
-<p><strong>把表缩到 4 项 × 3 位，只盯住最低位 <code>data[0]</code>。</strong> 四行依次存着 <code>101、011、110、001</code>，所以到最低位选择器的四根线分别是 <code>1、1、0、1</code>。给它二进制地址 <code>10</code>，选第三根，输出就是 0。高两位各有自己的 4 选 1 MUX，三个 MUX 共用地址，拼起来得到 <code>110</code>。</p>
-<figure><a class="article-image-link" href="ff-table-read.svg" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="ff-table-read.svg" alt="左侧逐线跟踪最低位，地址 10 选出 0；右侧对比 4 KB FF 表的多级选择树与 BRAM 块内选址。" loading="lazy"></a><figcaption>左侧逐线跟踪最低位，地址 10 选出 0；右侧对比 4 KB FF 表的多级选择树与 BRAM 块内选址。</figcaption></figure>
-<p>现在只把地址从 <code>10</code> 改成 <code>01</code>。12 个 FF 里的值纹丝不动，读口却要从 <code>110</code> 变成 <code>011</code>。从地址翻转到新值稳定，这段时间就花在选择逻辑和布线上。</p>
-<table>
-<thead>
-<tr>
-<th>单读口表</th>
-<th align="right">4 项 × 3 位</th>
-<th align="right">1024 项 × 32 位</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>保存数据</td>
-<td align="right">12 个 FF</td>
-<td align="right">32,768 个 FF</td>
-</tr>
-<tr>
-<td>选择地址</td>
-<td align="right">2 位</td>
-<td align="right">10 位</td>
-</tr>
-<tr>
-<td>读口规模</td>
-<td align="right">3 组 4 选 1</td>
-<td align="right">32 组 1024 选 1</td>
-</tr>
-</tbody></table>
-<p>在 FPGA 上，每个“1024 选 1”都要落实到多级选择逻辑。LUT 和专用 MUX 要占位置，分散的 FF 输出还要布线汇入选择树。究竟慢在逻辑级数还是布线，布局布线后的关键路径报告能把两部分拆开看。</p>
-<p>BRAM 也要按地址挑一个字，但存储阵列、译码和读出电路已经做在专用块里。若这张表能放进一个块，外部送入 10 位地址，从数据端口取回 32 位字，省掉这组外部选择树。交换条件是固定的端口和同步读时序：下游减法器什么时候拿到旧值，要按 RAM 的读延迟排。</p>
-<h3 id="4-回到-vivado-这个下标该落在哪里"><a class="heading-anchor" href="#4-回到-vivado-这个下标该落在哪里" aria-label="Link to this section">#</a>4. 回到 Vivado：这个下标该落在哪里？</h3>
-<figure><a class="article-image-link" href="fpga-memory-choice.svg" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="fpga-memory-choice.svg" alt="选型速查：FF 适合少量高频反馈状态；LUTRAM 支持浅表异步读；BRAM 适合较深、端口需求匹配的同步表。" loading="lazy"></a><figcaption>选型速查：FF 适合少量高频反馈状态；LUTRAM 支持浅表异步读；BRAM 适合较深、端口需求匹配的同步表。</figcaption></figure>
-<p>拿队列计数表做综合，我会沿着三件事查下去：</p>
-<ol>
-<li><strong>地址真的会变吗？</strong> 如果示例一直只用 <code>count[0]</code>，其余项可能全部被裁掉。代码若要求异步读，也要先看目标器件的 BRAM 读时序能否满足。数组声明本身决定不了映射。</li>
-<li><strong>算出的值有人用吗？</strong> 如果顶层只输出 <code>done</code>，而 <code>done</code> 与计数值无关，综合器连减法器和存储都可能一起删掉。让真实消费者接到读口，再去综合利用率报告里查 FF、LUTRAM 和 Block RAM Tile。</li>
-<li><strong>最难的请求序列能跑几笔？</strong> 目标若是每拍一更，一读一写的简单双端口 RAM（SDP）可以让不同队列的读、写重叠。再用连续两笔相同 <code>queue_id</code> 检查读后写回的依赖：若第二笔读不到最新值，就要转发在途结果或等待。最后查布局布线后的关键路径，确认目标频率下这一拍装得下。<a class="external-reference" href="https://docs.amd.com/r/en-US/ug901-vivado-synthesis/RAM-HDL-Coding-Techniques" target="_blank" rel="noreferrer">AMD UG901：RAM 编码与映射</a></li>
-</ol>
+</tbody></table></div>
+<p><strong>为什么首笔反而变慢了？</strong> 切得更细意味着插入了更多级间寄存器，每级都必须按最慢那一段定统一时钟周期并叠加触发器开销——两级首笔 <code>2 × 4.2 = 8.4 ns</code>，三级首笔 <code>3 × 3.2 = 9.6 ns</code>（若算到输出 Q 端稳定，还要加上最后一级 <code>t_pcq</code>）。</p>
+<p><strong>流水线的收益来自连续吞吐（II）。</strong> 从空流水线连续送入 <code>N</code> 笔数据时，最后一笔的采样时间为 <code>首笔延迟 + (N − 1) × II</code>。两级虽然先吐出第一笔，但三级每多一笔就追回 <code>1.0 ns</code>；到 <strong>第 3 笔</strong> 时，三级在 <code>16.0 ns</code> 完成，已反超两级的 <code>16.8 ns</code>。</p>
+<hr>
+<blockquote>
+<p><strong>延伸阅读</strong>：当你把微体系结构里的计数器与编号追踪搬进真实 FPGA，只要在代码里把 <code>free_count</code> 改成 <code>count[queue_id]</code>，背后立刻会牵扯出选路树、BRAM 同步读延迟与同址转发问题——完整图解见独立文章<a href="../queue-id-hardware-cost/">《代码里只多了一个 <code>[queue_id]</code>，硬件为何天翻地覆？》</a>。</p>
+</blockquote>
 
         </article>
       </div>
+
+      <section class="article-related" aria-label="延伸阅读">
+        <h2>延伸阅读 · Related Notes</h2>
+        <div class="related-grid">
+          <a class="related-card" href="../queue-id-hardware-cost/">
+            <span class="related-card-meta">Chip Design · 约 5 分钟</span>
+            <span class="related-card-title">代码里只多了一个 [queue_id]，硬件为何天翻地覆？</span>
+            <span class="related-card-desc">从一个计数器扩成 1024 个队列的计数表，追踪多出一个运行期下标如何在 FPGA 上引出选路树、读写端口、同步读延迟与 FF / LUTRAM / BRAM 选型权衡。</span>
+          </a>
+          <a class="related-card" href="../hardware-domain-specific-design-2022-2026/">
+            <span class="related-card-meta">Chip Design · 约 8 分钟</span>
+            <span class="related-card-title">2022–2026 顶会中的网络领域定制硬件设计逻辑整理</span>
+            <span class="related-card-desc">从 12 篇 NSDI / SIGCOMM / OSDI / ASPLOS / HPCA 代表作中提炼网络定制硬件的共性设计逻辑链、画图范式与四层实验证据边界。</span>
+          </a>
+        </div>
+      </section>
       <nav class="article-end" aria-label="Article navigation">
-        <a href="../../notes/">返回全部笔记</a>
-        <a href="#article">回到顶部 ↑</a>
+        <a class="article-end-prev" href="../inalloc-infocom23/"><span class="article-end-label">← 较新一篇</span><span class="article-end-title">INAlloc：交换机内存共享与在线重分配</span></a>
+        <div class="article-end-center">
+          <a href="../../notes/">全部笔记</a>
+          <a href="#article">顶部 ↑</a>
+        </div>
+        <a class="article-end-next" href="../atp-nsdi21-critical-reading/"><span class="article-end-label">较早一篇 →</span><span class="article-end-title">读 ATP：从多租户聚合，到一个完整的网络系统</span></a>
       </nav>
     </main>
 
@@ -292,16 +301,21 @@ end
         let previousSection = null;
 
         function updateCurrentSection() {
-          // Keep the reading position stable while the expanded TOC is being browsed.
           if (compact && disclosure.open) return;
           const threshold = compact
             ? summary.getBoundingClientRect().bottom + 24
             : parseFloat(getComputedStyle(toc).top) + 24;
           let current = headings[0];
 
-          for (const heading of headings) {
-            if (heading.getBoundingClientRect().top <= threshold) current = heading;
-            else break;
+          const nearBottom =
+            window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
+          if (nearBottom && headings.length) {
+            current = headings[headings.length - 1];
+          } else {
+            for (const heading of headings) {
+              if (heading.getBoundingClientRect().top <= threshold) current = heading;
+              else break;
+            }
           }
 
           const currentLink = links.get(current?.id);
@@ -312,12 +326,20 @@ end
             currentTitle.title = currentSection.textContent;
             currentPosition.textContent = "· " + (sectionLinks.indexOf(currentSection) + 1) + "/" + sectionLinks.length;
           }
-          for (const link of links.values()) {
+          const orderedLinks = [...links.values()];
+          const currentIndex = currentLink ? orderedLinks.indexOf(currentLink) : -1;
+          orderedLinks.forEach((link, idx) => {
             const active = link === currentLink;
+            const isParent = Boolean(currentSection && link === currentSection && !active);
+            const isPast = currentIndex !== -1 && idx < currentIndex && !isParent;
+            const isUpcoming = currentIndex !== -1 && idx > currentIndex;
             link.classList.toggle("is-current", active);
+            link.classList.toggle("is-current-parent", isParent);
+            link.classList.toggle("is-past", isPast);
+            link.classList.toggle("is-upcoming", isUpcoming);
             if (active) link.setAttribute("aria-current", "location");
             else link.removeAttribute("aria-current");
-          }
+          });
 
           if (currentLink && currentLink !== previousLink) {
             previousLink = currentLink;
@@ -342,7 +364,6 @@ end
         }
 
         function syncTocLayout() {
-          // Respect both the shared breakpoint and article-specific layouts.
           toc.classList.remove("is-collapsible");
           const nextCompact = getComputedStyle(toc).position === "static";
           toc.classList.toggle("is-collapsible", nextCompact);
@@ -386,7 +407,11 @@ end
 .image-viewer-stage.is-zoomed { cursor: grab; }
 .image-viewer-stage.is-zoomed:active { cursor: grabbing; }
 .image-viewer-status { position: absolute; margin: 24px; font: 16px/1.5 sans-serif; }
-.image-viewer-caption { margin: 0; padding: 12px 20px; border-top: 1px solid #dedfd6; max-height: 18dvh; overflow: auto; text-align: left; color: #526052; font: 15px/1.5 'Source Sans 3', sans-serif; overflow-wrap: anywhere; }
+.image-viewer-caption { margin: 0; padding: 12px 20px; border-top: 1px solid #dedfd6; max-height: 18dvh; overflow: auto; text-align: center; color: #526052; font: 15px/1.5 'Source Sans 3', sans-serif; overflow-wrap: anywhere; }
+html[data-theme="dark"] .image-viewer { border-color: rgba(232, 229, 222, 0.16); background: #20201d; color: #e8e5de; }
+html[data-theme="dark"] .image-viewer-toolbar { border-bottom-color: rgba(232, 229, 222, 0.14); }
+html[data-theme="dark"] .image-viewer button:hover:not(:disabled), html[data-theme="dark"] .image-viewer-original:hover { background: rgba(110, 184, 154, 0.14); color: #6eb89a; }
+html[data-theme="dark"] .image-viewer-caption { border-top-color: rgba(232, 229, 222, 0.14); color: #bcb8ae; }
 @media (max-width: 640px) {
   .image-viewer { width: 100vw; height: 100dvh; max-width: none; margin: 0; border: 0; border-radius: 0; }
   .image-viewer-toolbar { display: grid; grid-template-columns: 1fr auto; gap: 0; padding: max(6px, env(safe-area-inset-top)) 8px 6px; }
@@ -586,6 +611,7 @@ end
     <footer>
       <p class="footer-meta">© 2026 Kugai Chen</p>
       <p class="footer-series">Paper Reading / Chip Design / Inspiration</p>
+      <a class="footer-top" href="#article">回到顶部 ↑</a>
     </footer>
   </body>
 </html>

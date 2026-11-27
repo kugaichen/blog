@@ -6,10 +6,25 @@
     <meta name="theme-color" content="#fdfcf9" />
     <meta
       name="description"
-      content="Research notes on papers, chip design, graphs, and emerging ideas."
+      content="Kugai Chen 的研究笔记：聚焦 AI 基础设施、在网计算、高速网络系统与芯片体系结构的论文精读与硬件图解。"
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Research Notes — Kugai Chen" />
+    <meta
+      property="og:description"
+      content="聚焦 AI 基础设施、在网计算、高速网络系统与芯片体系结构的论文精读与硬件图解。"
+    />
+    <meta property="og:url" content="https://kugaichen.github.io/blog/" />
+    <link rel="alternate" type="application/rss+xml" title="Research Notes — Kugai Chen" href="./rss.xml" />
     <title>Research Notes — Kugai Chen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Noto+Serif+SC:wght@400;600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Serif+4:ital,wght@0,400;0,600;1,400&amp;display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="./styles.css" />
+    <script src="./site-ui.js" defer></script>
     <script src="./app.js" defer></script>
   </head>
   <body>
@@ -21,15 +36,24 @@
         <a href="./notes/">Notes</a>
         <a href="./papers/">Map</a>
         <a href="#series">Series</a>
+        <a href="./rss.xml">RSS</a>
         <a href="https://github.com/kugaichen/blog" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <button type="button" class="ui-control-btn" data-toggle-theme aria-pressed="false">暗色</button>
       </nav>
     </header>
 
     <main id="main">
       <section class="cover" id="top" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">SYSTEMS, NETWORKS &amp; READING</p>
+          <p class="eyebrow">SYSTEMS, NETWORKS &amp; ARCHITECTURE</p>
           <h1 id="hero-title" lang="en">Research <br>Notes<span class="title-period">.</span></h1>
+          <p class="hero-description">
+            记录 AI 基础设施、在网计算、高速网络与芯片体系结构的学习，阅读，与思考
+          </p>
+          <div class="hero-actions">
+            <a class="hero-link" href="./notes/">浏览全部笔记 <span aria-hidden="true">→</span></a>
+            <a class="hero-link hero-link-secondary" href="./papers/">论文阅读地图 <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
 
         <div class="experiment" id="animation">
@@ -62,19 +86,19 @@
           <!-- content:series:start -->
           <article class="series-item">
             <p class="series-index">01</p>
-            <h3><a href="./blog/inalloc-infocom23/">Paper Reading</a></h3>
+            <h3><a href="./notes/?series=Paper%20Reading">Paper Reading</a></h3>
             <p>Breaking research into questions, evidence, methods, and reproducible judgment.<span class="series-count">7 essays</span></p>
           </article>
 
           <article class="series-item">
             <p class="series-index">02</p>
-            <h3><a href="./blog/hardware-domain-specific-design-2022-2026/">Chip Design</a></h3>
-            <p>Notes on architecture, interconnects, verification, and performance trade-offs.<span class="series-count">1 essay</span></p>
+            <h3><a href="./notes/?series=Chip%20Design">Chip Design</a></h3>
+            <p>Notes on architecture, interconnects, verification, and performance trade-offs.<span class="series-count">2 essays</span></p>
           </article>
 
           <article class="series-item">
             <p class="series-index">03</p>
-            <h3><a href="./blog/riscv-datapath-learning-notes/">Inspiration</a></h3>
+            <h3><a href="./notes/?series=Inspiration">Inspiration</a></h3>
             <p>Unfinished ideas, useful analogies, failed attempts, and the next hypothesis.<span class="series-count">1 essay</span></p>
           </article>
         <!-- content:series:end -->
@@ -90,39 +114,43 @@
 
         <div class="post-group" aria-label="Recent notes">
           <!-- content:connectionism:start -->
-          <article class="post-item">
+          <article class="post-item" data-series="Chip Design">
+            <div class="post-meta">
+              <time datetime="2026-11-26">Nov 2026</time>
+              <span class="post-series">Chip Design</span>
+              <span class="post-read-time">5 min</span>
+            </div>
+            <div class="post-info">
+              <h3><a href="./blog/queue-id-hardware-cost/">代码里只多了一个 [queue_id]，硬件为何天翻地覆？</a></h3>
+              <p>从一个计数器扩成 1024 个队列的计数表，追踪多出一个运行期下标如何在 FPGA 上引出选路树、读写端口、同步读延迟与 FF / LUTRAM / BRAM 选型权衡。</p>
+            </div>
+          </article>
+
+          <article class="post-item" data-series="Paper Reading">
             <div class="post-meta">
               <time datetime="2026-11-13">Nov 2026</time>
               <span class="post-series">Paper Reading</span>
+              <span class="post-read-time">8 min</span>
             </div>
             <div class="post-info">
               <h3><a href="./blog/inalloc-infocom23/">INAlloc：交换机内存共享与在线重分配</a></h3>
-              <p>从 INAlloc 看多个训练任务如何共享聚合内存，以及 Worker 如何在同一报文序号切换寻址。</p>
+              <p>拆解 INFOCOM 2023 INAlloc 如何把可编程交换机稀缺的 ~10 MB 聚合内存纳入多任务训练调度，并通过报文序号实现不停机的在线重分配。</p>
             </div>
           </article>
 
-          <article class="post-item">
+          <article class="post-item" data-series="Inspiration">
             <div class="post-meta">
               <time datetime="2026-10-31">Oct 2026</time>
               <span class="post-series">Inspiration</span>
+              <span class="post-read-time">9 min</span>
             </div>
             <div class="post-info">
-              <h3><a href="./blog/riscv-datapath-learning-notes/">体系结构学习笔记</a></h3>
-              <p>记录体系结构学习中的图解与简短笔记，持续补充。</p>
-            </div>
-          </article>
-
-          <article class="post-item">
-            <div class="post-meta">
-              <time datetime="2026-10-13">Oct 2026</time>
-              <span class="post-series">Paper Reading</span>
-            </div>
-            <div class="post-info">
-              <h3><a href="./blog/atp-nsdi21-critical-reading/">读ATP：从多租户聚合，到一个完整的网络系统</a></h3>
-              <p>基于正式PDF高清原文的逻辑链式精读笔记：ATP如何提出多租户INA问题、设计端网协同协议、突破可编程交换机硬件限制，以及围绕系统设计开展实验与消融验证。</p>
+              <h3><a href="./blog/riscv-datapath-learning-notes/">体系结构学习笔记：从 RISC-V 数据通路到时序与流水切分</a></h3>
+              <p>梳理单周期与五级流水线数据通路、load-use 旁路边界、记分牌硬件实现，以及从建立/保持时间到 Vivado 时序与流水切分的核心问题。</p>
             </div>
           </article>
         <!-- content:connectionism:end -->
+          <a class="section-more" href="./notes/">查看全部笔记 <span aria-hidden="true">→</span></a>
         </div>
       </section>
     </main>

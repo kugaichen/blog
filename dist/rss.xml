@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Research Notes — Kugai Chen</title>
+    <link>https://kugaichen.github.io/blog/</link>
+    <description>聚焦 AI 基础设施、在网计算、高速网络系统与芯片体系结构的论文精读与硬件图解。</description>
+    <language>zh-CN</language>
+    <item>
+      <title>代码里只多了一个 [queue_id]，硬件为何天翻地覆？</title>
+      <link>https://kugaichen.github.io/blog/blog/queue-id-hardware-cost/</link>
+      <guid>https://kugaichen.github.io/blog/blog/queue-id-hardware-cost/</guid>
+      <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
+      <category>Chip Design</category>
+      <description>从一个计数器扩成 1024 个队列的计数表，追踪多出一个运行期下标如何在 FPGA 上引出选路树、读写端口、同步读延迟与 FF / LUTRAM / BRAM 选型权衡。</description>
+    </item>
+    <item>
+      <title>INAlloc：交换机内存共享与在线重分配</title>
+      <link>https://kugaichen.github.io/blog/blog/inalloc-infocom23/</link>
+      <guid>https://kugaichen.github.io/blog/blog/inalloc-infocom23/</guid>
+      <pubDate>Fri, 13 Nov 2026 00:00:00 GMT</pubDate>
+      <category>Paper Reading</category>
+      <description>拆解 INFOCOM 2023 INAlloc 如何把可编程交换机稀缺的 ~10 MB 聚合内存纳入多任务训练调度，并通过报文序号实现不停机的在线重分配。</description>
+    </item>
+    <item>
+      <title>体系结构学习笔记：从 RISC-V 数据通路到时序与流水切分</title>
+      <link>https://kugaichen.github.io/blog/blog/riscv-datapath-learning-notes/</link>
+      <guid>https://kugaichen.github.io/blog/blog/riscv-datapath-learning-notes/</guid>
+      <pubDate>Sat, 31 Oct 2026 00:00:00 GMT</pubDate>
+      <category>Inspiration</category>
+      <description>梳理单周期与五级流水线数据通路、load-use 旁路边界、记分牌硬件实现，以及从建立/保持时间到 Vivado 时序与流水切分的核心问题。</description>
+    </item>
+    <item>
+      <title>读 ATP：从多租户聚合，到一个完整的网络系统</title>
+      <link>https://kugaichen.github.io/blog/blog/atp-nsdi21-critical-reading/</link>
+      <guid>https://kugaichen.github.io/blog/blog/atp-nsdi21-critical-reading/</guid>
+      <pubDate>Tue, 13 Oct 2026 00:00:00 GMT</pubDate>
+      <category>Paper Reading</category>
+      <description>基于正式 PDF 高清原文的逻辑链式精读笔记：拆解 NSDI 2021 ATP 如何提出多租户在网聚合问题、设计端网协同协议、突破可编程交换机硬件限制并开展严密消融实验。</description>
+    </item>
+    <item>
+      <title>2022–2026 顶会中的网络领域定制硬件设计逻辑整理</title>
+      <link>https://kugaichen.github.io/blog/blog/hardware-domain-specific-design-2022-2026/</link>
+      <guid>https://kugaichen.github.io/blog/blog/hardware-domain-specific-design-2022-2026/</guid>
+      <pubDate>Mon, 21 Sep 2026 00:00:00 GMT</pubDate>
+      <category>Chip Design</category>
+      <description>从 12 篇 NSDI / SIGCOMM / OSDI / ASPLOS / HPCA 代表作中提炼网络定制硬件的共性设计逻辑链、画图范式与四层实验证据边界。</description>
+    </item>
+    <item>
+      <title>读 Trio：可编程路由器芯片的机制、定时卸载与论文写法</title>
+      <link>https://kugaichen.github.io/blog/blog/trio-sigcomm22/</link>
+      <guid>https://kugaichen.github.io/blog/blog/trio-sigcomm22/</guid>
+      <pubDate>Mon, 22 Jun 2026 00:00:00 GMT</pubDate>
+      <category>Paper Reading</category>
+      <description>对比 PISA 流水线与 Juniper Trio 多线程 PPE 架构，拆解 SIGCOMM 2022 Trio 的聚合 workflow、片上 REF 定时扫描机制与实现类顶会写法。</description>
+    </item>
+    <item>
+      <title>MCCS：从通信库到多租户集合通信服务</title>
+      <link>https://kugaichen.github.io/blog/blog/mccs-sigcomm24/</link>
+      <guid>https://kugaichen.github.io/blog/blog/mccs-sigcomm24/</guid>
+      <pubDate>Wed, 15 Apr 2026 00:00:00 GMT</pubDate>
+      <category>Paper Reading</category>
+      <description>拆解 SIGCOMM 2024 MCCS 如何把多租户云中的集合通信从应用内通信库升级为云侧托管服务，并剖析其问题、机制与递进式实验写法。</description>
+    </item>
+    <item>
+      <title>读 DeepSeek-V3 硬件启示录：从互联带宽到访存语义</title>
+      <link>https://kugaichen.github.io/blog/blog/deepseek-v3-isca25/</link>
+      <guid>https://kugaichen.github.io/blog/blog/deepseek-v3-isca25/</guid>
+      <pubDate>Fri, 22 Aug 2025 00:00:00 GMT</pubDate>
+      <category>Paper Reading</category>
+      <description>从 MoE 推理的互联带宽上限、低精度计算与 LogFMT 通信压缩，到节点限制路由、SM 开销与接收端访存顺序语义，拆解 DeepSeek-V3 给下一代 AI 硬件提出的架构需求。</description>
+    </item>
+    <item>
+      <title>读 Crux：从通信调度到 GPU 利用率</title>
+      <link>https://kugaichen.github.io/blog/blog/crux-sigcomm24/</link>
+      <guid>https://kugaichen.github.io/blog/blog/crux-sigcomm24/</guid>
+      <pubDate>Tue, 22 Apr 2025 00:00:00 GMT</pubDate>
+      <category>Paper Reading</category>
+      <description>从多任务训练的通信争用与 GPU intensity 出发，拆解 SIGCOMM 2024 Crux 的路径选择、优先级分配、交换机队列压缩与仿真证据。</description>
+    </item>
+    <item>
+      <title>Ensō：从 packet buffer 到流式 NIC 接口</title>
+      <link>https://kugaichen.github.io/blog/blog/enso-osdi23/</link>
+      <guid>https://kugaichen.github.io/blog/blog/enso-osdi23/</guid>
+      <pubDate>Tue, 28 May 2024 00:00:00 GMT</pubDate>
+      <category>Paper Reading</category>
+      <description>用“拆信封”类比和 6 段原理动画，沿着数据重组、缓存局部性与描述符开销，理解 OSDI 2023 Best Paper Ensō 如何重做 NIC 与应用之间的流式通信接口。</description>
+    </item>
+  </channel>
+</rss>

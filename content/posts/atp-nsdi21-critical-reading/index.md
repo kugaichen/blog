@@ -1,637 +1,19 @@
 ---
-title:读ATP：从多租户聚合，到一个完整的网络系统
+title: 读 ATP：从多租户聚合，到一个完整的网络系统
 date: 2026-10-13
 series: Paper Reading
 slug: atp-nsdi21-critical-reading
-description:基于正式PDF高清原文的逻辑链式精读笔记：ATP如何提出多租户INA问题、设计端网协同协议、突破可编程交换机硬件限制，以及围绕系统设计开展实验与消融验证。
+description: 基于正式 PDF 高清原文的逻辑链式精读笔记：拆解 NSDI 2021 ATP 如何提出多租户在网聚合问题、设计端网协同协议、突破可编程交换机硬件限制并开展严密消融实验。
 author: Kugai Chen
 language: zh-CN
+related: inalloc-infocom23, trio-sigcomm22
 ---
 
-<style>
-/*
- * ATP-specific figures and annotations only.
- * Typography and page grid follow the site's dist/article.css.
- * The original article text and image references are unchanged.
- */
-/* Center the complete figures-and-notes column, with room for a separate TOC. */
-.article-page:has(.atp-reading) {
-  --article-width: clamp(960px, 76vw, 1120px);
-  --article-toc-width: 200px;
-  --article-toc-gap: 48px;
-}
-.article-page:has(.atp-reading) .post-content-shell {
-  grid-template-columns: minmax(0, 1fr) minmax(0, var(--article-width)) minmax(0, 1fr);
-  width: calc(100% - 2.6rem);
-}
-
-/* Base reading container: inherits exact blog typography */
-.atp-reading {
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  color: inherit;
-}
-.atp-reading p {
-  margin: 0 0 var(--article-paragraph-gap);
-  color: inherit;
-  font-size: inherit;
-  line-height: inherit;
-}
-.atp-reading strong {
-  font-weight: 600;
-  color: var(--ink, #282828);
-}
-.atp-reading u {
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  text-decoration-color: rgba(40, 40, 40, 0.45);
-}
-
-/* Opening Lede & Paper Metadata Card */
-.atp-reading .atp-meta-card {
-  margin: 0 0 2rem;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-.atp-reading .atp-lede {
-  margin: 0 0 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--hair, rgba(0, 0, 0, 0.08));
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  color: inherit;
-}
-.atp-reading .atp-biblio {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 1.2rem;
-  margin: 0 0 0.9rem;
-  font-family: var(--article-sans);
-  font-size: 0.88rem;
-  line-height: 1.6;
-  color: var(--ink-soft, #504945);
-}
-.atp-reading .atp-biblio em {
-  font-family: var(--article-serif);
-  font-size: 1rem;
-  font-weight: 600;
-  font-style: italic;
-  color: var(--ink, #282828);
-}
-.atp-reading .atp-biblio-links {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-.atp-reading .atp-biblio-links a {
-  display: inline-block;
-  padding: 0.18rem 0.6rem;
-  background: #fff;
-  border: 1px solid var(--hair-strong, rgba(0, 0, 0, 0.16));
-  border-radius: 4px;
-  font-family: var(--article-sans);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink, #282828);
-  text-decoration: none;
-  transition: background 150ms ease, border-color 150ms ease;
-}
-.atp-reading .atp-biblio-links a:hover {
-  background: var(--article-code-inline-bg, #f3f3f0);
-  border-color: var(--ink, #282828);
-}
-
-/* Researcher Spec Grid (Quick Architecture & Testbed Parameters) */
-.atp-reading .atp-spec-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin-top: 0.8rem;
-  font-family: var(--article-sans);
-}
-.atp-reading .atp-spec-item {
-  padding: 0.65rem 0.8rem;
-  background: #fff;
-  border: 1px solid var(--hair, rgba(0, 0, 0, 0.08));
-  border-radius: 6px;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--ink-soft, #504945);
-}
-.atp-reading .atp-spec-item strong {
-  display: block;
-  margin-bottom: 0.2rem;
-  font-size: 11.5px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--muted, #676767);
-}
-
-/* Toolbar for Layout Switching (Side-by-Side vs Stacked Wide View) */
-.atp-reading .atp-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1.2rem 0 1.8rem;
-  padding: 0.55rem 0;
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--hair);
-  border-bottom: 1px solid var(--hair);
-  border-radius: 0;
-  font-family: var(--article-sans);
-  font-size: 12.5px;
-  color: var(--muted, #676767);
-}
-.atp-reading .atp-view-btns {
-  display: inline-flex;
-  gap: 0.35rem;
-}
-.atp-reading .atp-view-btn {
-  padding: 0.22rem 0.65rem;
-  background: #fff;
-  border: 1px solid var(--hair-strong, rgba(0, 0, 0, 0.16));
-  border-radius: 4px;
-  font-family: var(--article-sans);
-  font-size: 12px;
-  color: var(--ink-soft, #504945);
-  cursor: pointer;
-}
-.atp-reading .atp-view-btn.active {
-  background: var(--ink, #282828);
-  border-color: var(--ink, #282828);
-  color: #fff;
-  font-weight: 500;
-}
-
-/* Two-Column Spread: Left Paper Figures + Right Arrow-Chain Notes */
-.atp-reading .atp-spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 2rem;
-  /* Both columns stay inside the centered article body. */
-  width: 100%;
-  max-width: none;
-  margin: 1.6rem 0 2.8rem;
-  align-items: start;
-}
-.atp-reading.atp-wide-mode .atp-spread {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.4rem;
-  max-width: none;
-}
-.atp-reading.atp-wide-mode .atp-notes {
-  position: static;
-  max-height: none;
-  overflow-y: visible;
-}
-
-.atp-reading .atp-source {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-.atp-reading .atp-source-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
-  align-items: start;
-}
-.atp-reading .atp-source-card {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-}
-.atp-reading .atp-source-card figure {
-  margin: 0 auto;
-}
-.atp-reading .atp-source-card figure + figure {
-  margin-top: 1.5rem;
-}
-.atp-reading figcaption::before {
-  content: none;
-}
-.atp-reading .atp-pdf-tag {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.5rem 0.85rem;
-  margin: 0 0 0.85rem;
-  padding: 0 0 0.65rem;
-  background: transparent;
-  border-bottom: 1px solid var(--hair);
-  border-radius: 0;
-  font-family: var(--article-sans);
-  font-size: var(--article-source-size);
-  font-weight: 500;
-  color: var(--ink-soft, #504945);
-  line-height: 1.65;
-}
-.atp-reading .atp-pdf-tag a {
-  font-family: var(--article-mono);
-  font-size: var(--article-source-size);
-  color: var(--ink-soft);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.atp-reading .atp-source-pair .atp-pdf-tag {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.3rem;
-}
-.atp-reading .atp-pdf-tag a:hover,
-.atp-reading .atp-pdf-tag a:focus-visible {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.atp-reading .atp-source-card p {
-  margin: 0;
-}
-.atp-reading .atp-source-card p + p {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px dashed var(--hair, rgba(0, 0, 0, 0.08));
-}
-.atp-reading .atp-source img {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  margin: 0 auto;
-  background: #fff;
-  border-radius: 3px;
-  cursor: zoom-in;
-}
-
-/* Right-hand Arrow-Chain Annotations: Clean Editorial Typography */
-.atp-reading .atp-notes {
-  min-width: 0;
-  position: sticky;
-  top: var(--article-toc-top);
-  max-height: calc(100dvh - var(--article-toc-top) - 1.5rem);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  padding-left: 1.25rem;
-  padding-right: 0.35rem;
-  border-left: 1px solid var(--hair);
-}
-.atp-reading .atp-notes :is(p, li) {
-  text-align: left;
-}
-.atp-reading .atp-note-label,
-.atp-reading .atp-notes p.atp-note-label {
-  margin: 0 0 1.1rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--hair);
-  font-family: var(--article-sans);
-  font-size: var(--article-label-size);
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--ink);
-  line-height: 1.65;
-}
-.atp-reading .atp-note-label::before {
-  content: "READING NOTES";
-  display: block;
-  margin-bottom: 0.3rem;
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-}
-.atp-reading .atp-chain {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-.atp-reading .atp-step {
-  padding: 0.3rem 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  color: inherit;
-}
-.atp-reading .atp-step p {
-  margin: 0;
-  font-size: inherit;
-  line-height: inherit;
-}
-.atp-reading .atp-step p + p {
-  margin-top: 0.5rem;
-}
-.atp-reading .atp-step ul {
-  margin: 0.4rem 0 0;
-  padding-left: 1.2rem;
-}
-.atp-reading .atp-step li {
-  margin-bottom: 0.25rem;
-  line-height: 1.68;
-}
-.atp-reading .atp-step-Reflect {
-  background: transparent;
-  padding-left: 0.85rem;
-  border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
-}
-.atp-reading .atp-tag {
-  display: block;
-  margin: 0 0 0.3rem;
-  padding: 0;
-  background: transparent;
-  border-radius: 0;
-  font-family: var(--article-sans);
-  font-size: var(--article-source-size);
-  font-weight: 500;
-  line-height: 1.65;
-  color: var(--muted);
-  vertical-align: baseline;
-}
-.atp-reading .atp-step-Reflect .atp-tag {
-  background: transparent;
-  color: var(--accent);
-}
-.atp-reading .atp-arrow {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding-left: 0;
-  height: 1.4rem;
-  margin: 0.2rem 0;
-  font-family: var(--article-sans);
-  font-size: 1rem;
-  font-weight: 400;
-  color: rgba(140, 140, 140, 0.65);
-  user-select: none;
-  line-height: 1;
-}
-.atp-reading .atp-notes .atp-caution {
-  margin: 0.85rem 0 0;
-  padding: 0.5rem 0 0.5rem 0.85rem;
-  background: transparent;
-  border: 0;
-  border-left: 1px solid var(--hair);
-  border-radius: 0;
-  font-family: var(--article-sans);
-  font-size: 0.84rem;
-  line-height: 1.65;
-  color: var(--ink-soft, #504945);
-}
-
-/* Preserve the bilingual body style without flattening the metadata hierarchy. */
-.atp-reading .atp-notes,
-.atp-reading .atp-notes :is(strong, em, i, code, u),
-.atp-reading .atp-notes .atp-caution {
-  font-family: var(--article-serif);
-  font-size: inherit;
-  font-weight: 400;
-  font-style: normal;
-  line-height: inherit;
-  letter-spacing: inherit;
-  text-transform: none;
-  color: inherit;
-}
-.atp-reading .atp-notes strong {
-  font-weight: 600;
-}
-.atp-reading .atp-notes code {
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-.atp-reading .atp-notes :is(em, i, u) {
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  text-decoration-color: currentColor;
-}
-
-/* Full-width quick index; preserve readable columns on small screens. */
-.atp-reading .atp-quick-index {
-  width: 100%;
-  overflow-x: auto;
-}
-.atp-reading .atp-quick-index table {
-  width: 100%;
-  min-width: 760px;
-  max-width: none;
-  table-layout: fixed;
-}
-.atp-reading .atp-quick-index :is(th, td):nth-child(1) {
-  width: 23%;
-}
-.atp-reading .atp-quick-index :is(th, td):nth-child(2) {
-  width: 22%;
-}
-.atp-reading .atp-quick-index :is(th, td):nth-child(3) {
-  width: 55%;
-}
-
-/* Avoid clipping the left TOC on narrower desktop viewports. */
-@media (max-width: 1700px) {
-  .article-page:has(.atp-reading) .post-content-shell {
-    display: block;
-    width: min(var(--article-width), calc(100% - 2.6rem));
-  }
-  .article-page:has(.atp-reading) .article-toc {
-    position: static;
-    width: 100%;
-    max-height: none;
-    margin: 0 0 4rem;
-    padding: 0;
-    overflow: visible;
-  }
-  .atp-reading .atp-spread {
-    width: 100%;
-  }
-  .atp-reading .atp-spec-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Leave room for the compact TOC above a sticky commentary column. */
-@media (min-width: 1101px) and (max-width: 1700px) {
-  .atp-reading:not(.atp-wide-mode) .atp-notes {
-    top: calc(var(--article-header-height) + 5rem);
-    max-height: calc(100dvh - var(--article-header-height) - 6.5rem);
-  }
-}
-
-@media (max-width: 1100px) {
-  .article-page:has(.atp-reading) {
-    --article-width: 730px;
-  }
-  .atp-reading .atp-spread {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-  }
-  .atp-reading .atp-source-pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .atp-reading .atp-notes {
-    position: static;
-    max-height: none;
-    overflow-y: visible;
-    padding-left: 0.9rem;
-  }
-  .atp-reading .atp-view-btns {
-    display: none;
-  }
-}
-
-@media (max-width: 780px) {
-  .atp-reading .atp-pdf-tag {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.3rem;
-  }
-  .atp-reading .atp-spec-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .atp-reading .atp-toolbar {
-    display: none;
-  }
-}
-@media print {
-  .article-page:has(.atp-reading) .article-toc,
-  .atp-reading .atp-toolbar {
-    display: none;
-  }
-  .article-page:has(.atp-reading) .post-content-shell {
-    display: block;
-    width: 100%;
-  }
-  .atp-reading .atp-spread {
-    display: block;
-  }
-  .atp-reading .atp-notes {
-    position: static;
-    max-height: none;
-    overflow-y: visible;
-  }
-}
-
-/* Compact presentation shared with the INAlloc reading notes. */
-.atp-reading .atp-lede {
-  margin-bottom: 1.25rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--hair);
-}
-.atp-reading .atp-meta-card {
-  margin-bottom: 1.25rem;
-}
-.atp-reading .atp-biblio {
-  justify-content: flex-start;
-  align-items: baseline;
-  gap: 0.45rem 1rem;
-}
-.atp-reading .atp-biblio .atp-paper-title {
-  flex-basis: 100%;
-  margin-bottom: 0.2rem;
-  font-size: 1.125rem;
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-.atp-reading .atp-paper-venue {
-  white-space: nowrap;
-}
-.atp-reading .atp-biblio-links a {
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.atp-reading .atp-toolbar {
-  justify-content: flex-end;
-  margin: 0 0 1rem;
-  padding: 0;
-  border: 0;
-}
-.atp-reading .atp-source-card + .atp-source-card {
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--hair);
-}
-.atp-reading .atp-spread + .atp-spread {
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--hair);
-}
-.atp-reading .atp-notes {
-  padding-left: 1.25rem;
-  border-left: 1px solid var(--hair);
-}
-.atp-reading .atp-chain {
-  gap: 1.1rem;
-}
-.atp-reading .atp-step {
-  padding: 0;
-  border-left: 0;
-}
-.atp-reading .atp-source-card figcaption {
-  margin-top: 0.5rem;
-  padding-top: 0;
-  border-top: 0;
-}
-.atp-reading.atp-wide-mode .atp-notes {
-  padding-top: 1.25rem;
-  padding-left: 0;
-  border-top: 1px solid var(--hair);
-  border-left: 0;
-}
-@media (max-width: 1100px), print {
-  .atp-reading .atp-notes {
-    padding-top: 1.25rem;
-    padding-left: 0;
-    border-top: 1px solid var(--hair);
-    border-left: 0;
-  }
-}
-@media (max-width: 640px) {
-  .atp-reading .atp-biblio .atp-paper-title {
-    font-size: 1rem;
-  }
-}
-
-/* Keep long ATP figure groups readable at the commentary column width. */
-.atp-reading .atp-chain {
-  gap: 0;
-}
-.atp-reading .atp-source > * + *,
-.atp-reading .atp-source-card figure + figure {
-  margin-top: 0;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--hair);
-}
-.atp-reading .atp-source-card figure + figure {
-  margin-top: 1.5rem;
-}
-.atp-reading:not(.atp-wide-mode) .atp-source-pair {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-}
-@media (min-width: 1101px) {
-  .atp-reading.atp-wide-mode .atp-source-pair > .atp-source-card + .atp-source-card {
-    padding-top: 0;
-    border-top: 0;
-    padding-left: 0.85rem;
-    border-left: 1px solid var(--hair);
-  }
-}
-</style>
 
 <div class="atp-reading" id="atp-reading-root">
 
 <div class="atp-meta-card">
-<p class="atp-lede">ATP我认为最值得学习的是：从网络系统的角度，如何将<strong>交换机数据面与端侧协议栈的协同逻辑</strong>层层讲透；同时在实验章节，严格围绕系统设计点组织受控实验与逐项消融验证。</p>
+<p class="atp-lede">在多台机器协同训练 AI 模型时，如果每台机器（Worker）都把梯度一股脑发给参数服务器（PS），中心网络很快就会堵死。<strong>在网聚合（INA）</strong>好比“各班先在班里汇总成绩，再把总分交给教务处”——让可编程交换机在转发途中直接把梯度加好。USENIX NSDI 2021 的 <strong>ATP</strong> 首次系统地回答了多租户共享集群下的在网聚合难题。本文沿着原文逻辑链，重点拆解它如何把<strong>交换机数据面与端侧协议栈的协同</strong>讲透，以及如何围绕系统设计组织严密的受控与消融实验。</p>
 <div class="atp-biblio">
   <em class="atp-paper-title">ATP: In-network Aggregation for Multi-tenant Learning</em>
   <span>ChonLam Lao 等 · <strong class="atp-paper-venue">USENIX NSDI 2021</strong></span>
@@ -641,6 +23,15 @@ language: zh-CN
     <a href="https://github.com/in-ATP/ATP" target="_blank" rel="noreferrer">代码 ↗</a>
   </span>
 </div>
+<details class="reading-primer">
+<summary>30 秒术语速查（非在网聚合读者可展开）</summary>
+<ul>
+<li><strong>PS / Worker / DT</strong>：分布式训练（<em>Distributed Training</em>）中的参数服务器（<em>Parameter Server</em>）与计算节点。</li>
+<li><strong>INC / INA</strong>：在网计算 / 在网聚合（<em>In-Network Aggregation</em>），把梯度相加卸载到可编程交换机数据面执行。</li>
+<li><strong>ToR / Spine（叶脊架构）与 ECMP</strong>：每个机架顶部的接入交换机叫 <code>ToR</code>（叶交换机），机架之间由上层 <code>Spine</code>（脊核心交换机）全互联；<code>ECMP</code> 按流哈希在多条 Spine 路径间分流。</li>
+<li><strong>PTA / TSO / MP-QP</strong>：<code>PTA</code>（<em>Peak Throughput Aggregators</em>）指达到峰值吞吐所需的最小聚合槽数；<code>TSO</code> 和 <code>MP-QP</code> 是提升端侧网卡发包效率的工程优化。</li>
+</ul>
+</details>
 </div>
 
 <div class="atp-toolbar">
@@ -667,31 +58,31 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（背景切入）</span><strong>先说明INC（在网计算）的重要性</strong>：将梯度聚合下推到网络内部，核心收益是减少`bandwidth consumption from workers to PS(s)`，从而推高梯度流总吞吐、缩短分布式训练时间。
+<span class="atp-tag">背景切入</span><strong>先说明 INC（在网计算）的重要性</strong>：将梯度聚合下推到网络内部，核心收益是减少`bandwidth consumption from workers to PS(s)`，从而推高梯度流总吞吐、缩短分布式训练时间。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（SOTA边界）</span><strong>再用现有工作SwitchML认可INC的价值，进而限定尚未覆盖的场景</strong>：重点指出当前SOTA还没解决的问题=>即如何*making aggregation a true in-network service to be leveraged by multiple DT tenants in a multi-rack/multi-switch cluster*。
+<span class="atp-tag">SOTA 边界</span><strong>用已有工作 SwitchML 认可 INC 价值，再划出未覆盖场景</strong>：重点指出当前 SOTA 尚未解决的核心问题——如何让在网聚合成为真正面向多租户、多机架/多交换机集群的网络服务（*making aggregation a true in-network service to be leveraged by multiple DT tenants in a multi-rack/multi-switch cluster*）。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step atp-step-Reflect">
 
-<span class="atp-tag">（理解批注）</span><strong>关于“In-Network Service”的拔高立意</strong>：ATP其实只有前两章提到了*in-network service*的contribution，在实现部分并没有展开说明其端网协同如何进一步作为集群级服务向上支撑多应用，因此这里本质上是一种拔高立意的写作技巧（个人拙见）。
+<span class="atp-tag">理解批注</span><strong>关于“In-Network Service”的拔高立意</strong>：ATP 其实只有前两章提到了*in-network service*的 contribution，在实现部分并没有展开说明其端网协同如何进一步作为集群级服务向上支撑多应用，因此这里本质上是一种拔高立意的写作技巧（个人拙见）。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（核心主题句）</span><strong>顺势一句话引入全文主题（非常值得学习的写法）</strong>：起手句是<u>*The key goal of our work is to speed up multiple DT jobs running simultaneously in a cluster by maximizing the benefits from in-network multi-switch aggregation, and distributing these benefits across multiple DT jobs in an equitable manner.*</u> => <strong>一句话同时交代了最核心的贡献+应用场景</strong>。
+<span class="atp-tag">核心主题句</span><strong>顺势一句话引入全文目标</strong>：起手句 *“The key goal of our work is to speed up multiple DT jobs running simultaneously in a cluster by maximizing the benefits from in-network multi-switch aggregation, and distributing these benefits across multiple DT jobs in an equitable manner.”* ——<strong>一句话同时交代了核心贡献与多租户应用场景</strong>，非常值得系统论文借鉴。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（系统特性）</span><strong>最后概括介绍ATP的三项features</strong>：提出`a) dynamic aggregation`、`b) decentralized mechanisms`、`c) best-effort` =>比较特别的是论文正文后续并没有严格围绕这三个feature词逐一展开，更像是作者在引言层给出的概括定义。
+<span class="atp-tag">系统特性</span><strong>最后概括 ATP 的三项特性</strong>：提出 `a) dynamic aggregation`、`b) decentralized mechanisms`、`c) best-effort`。比较特别的是，论文正文并未严格按这三个词逐节展开，它们更像是作者在引言层给出的顶层抽象定义。
 
 </div>
 </div>
@@ -713,25 +104,25 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step atp-step-Reflect">
 
-<span class="atp-tag">（写作借鉴）</span><strong>不必拘泥于bullet list</strong>：系统论文常采用列表形式罗列贡献，但ATP没有用列表，而是采用<strong>三段自然递进</strong>的形式把“问题→实现突破→实验结论”串成完整叙事。
+<span class="atp-tag">写作借鉴</span><strong>不必拘泥于 bullet list</strong>：系统论文常采用列表形式罗列贡献，但 ATP 没有用列表，而是采用<strong>三段自然递进</strong>的形式把“问题→实现突破→实验结论”串成完整叙事。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（核心问题）</span><strong>回答ATP解决的核心问题是什么</strong>：梯度包在网络中被聚合、被吸收后，<strong>原有端到端协议会把这些正常事件误判为丢包</strong>（*misinterpreted as packet loss*） =>于是ATP提出共同设计`switch logic`和`end-host networking stack`（思路引导非常自然：在网计算需要switch，但等待聚合的过程会被传统端到端协议理解成丢包，因此设计出end-host逻辑，构成<strong>端网协同系统</strong>）。
+<span class="atp-tag">核心问题</span><strong>核心矛盾在于语义冲突</strong>：在网聚合会在交换机里“吸收”原本直达接收端的梯度包，而传统端到端传输协议（TCP/RDMA）分不清“包被交换机合法聚合了”还是“包在半路丢了”，只能一律按丢包重传处理。因此，ATP 必须同时改写交换机数据面（`switch logic`）与主机端协议栈（`end-host networking stack`），构成完整的<strong>端网协同系统</strong>。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（实现）</span><strong>交代ATP的实现克服了什么困难</strong>：直接阐明作者为了实现ATP克服了可编程交换机的哪些现有限制：`limited primitives`、`ungenerous memory limits`、`restricting reads/writes`以及浮点量化计算（`floating point quantization`）；并且说明端侧采用kernel bypass设计，不会影响传统网络栈对非ATP应用的服务。
+<span class="atp-tag">实现</span><strong>交代 ATP 的实现克服了什么困难</strong>：直接阐明作者为了实现 ATP 克服了可编程交换机的哪些现有限制：`limited primitives`、`ungenerous memory limits`、`restricting reads/writes`以及浮点量化计算（`floating point quantization`）；并且说明端侧采用 kernel bypass 设计，不会影响传统网络栈对非 ATP 应用的服务。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（性能增益）</span><strong>给出ATP的实验结论与量化收益</strong>：50%聚合器预算下性能仅降`5–10%`、重度争用下优于SOTA `38%`、多机架仿真减少`66%`网络流量、丢包恢复优于SwitchML `34%`、开启CC带来`3×`加速。
+<span class="atp-tag">性能增益</span><strong>给出 ATP 的实验结论与量化收益</strong>：50% 聚合器预算下性能仅降`5–10%`、重度争用下优于 SOTA `38%`、多机架仿真减少`66%`网络流量、丢包恢复优于 SwitchML `34%`、开启 CC 带来`3×`加速。
 
 </div>
 </div>
@@ -763,31 +154,31 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（引出动机）</span><strong>ATP同样通过一个观察实验（Figure 3）来引出系统Motivation</strong>。
+<span class="atp-tag">引出动机</span><strong>ATP 同样通过一个观察实验（Figure 3）来引出系统 Motivation</strong>。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（直接现象）</span><strong>图3直接展示的现象</strong>：VGG16通信存在明显的`on/off`阶段交替，而不是始终以恒定速率发数据=> <u>通信和计算的交织特性使得动态支持多租户存在机会，交换机的通信与聚合资源并不会每时每刻都在进行服务</u>。
+<span class="atp-tag">直接现象</span><strong>Fig. 3 直接展示的现象</strong>：VGG16 训练存在明显的 `on/off` 通信间隙，而非始终满载发包。<strong>这种计算与通信交织的特征，意味着交换机聚合资源并不会每时每刻都被同一作业占满，从而为多租户动态复用创造了机会。</strong>
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（作者推论）</span><strong>作者由此提出的观察结论</strong>：Job A不通信（off phase）时，其预留资源本可被正在通信（on phase）的Job B动态使用；静态分区阻止了这种复用，且在资源争用时死等交换机槽位会浪费链路带宽=>因此提出<strong>best-effort在网聚合+端侧PS回退</strong>。
+<span class="atp-tag">作者推论</span><strong>由此引出的设计取舍</strong>：当 Job A 处于计算静默期（off phase）时，静态预留的槽位本可让给正在通信的 Job B；如果在资源争用时死等槽位，又会白白浪费链路带宽。因此，ATP 提出<strong>尽最大努力（best-effort）在网聚合 + 端侧 PS 回退</strong>。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step atp-step-Reflect">
 
-<span class="atp-tag">（理解批注）</span><strong>区分“间接现象”与“直接证据”</strong>：我认为单任务存在on/off是非常符合直觉的<strong>间接现象</strong>，而不是一种可以直接推论出多租户收益的直接证据（虽然这部分的逻辑符合直觉，但从“观察到单任务通信波动”到“推断存在跨任务复用机会”，再到“受控实验验证性能收益”，中间仍隔着一层推论）。
+<span class="atp-tag">理解批注</span><strong>区分“间接现象”与“直接证据”</strong>：我认为单任务存在 on/off 是非常符合直觉的<strong>间接现象</strong>，而不是一种可以直接推论出多租户收益的直接证据（虽然这部分的逻辑符合直觉，但从“观察到单任务通信波动”到“推断存在跨任务复用机会”，再到“受控实验验证性能收益”，中间仍隔着一层推论）。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（Motivation升级）</span><strong>In-Network Aggregation as a Service</strong>：顺着引导出的motivation，接着从端网协同的角度考虑了`Reliability`和`Congestion-Control`。这里确实构成了In-Network Aggregation as a service的基本框架，但作为一个真正的集群service仍有很多隔离与调度问题需要考虑；全文主要在这里引导出思路，后续重点并不在service抽象本身。
+<span class="atp-tag">Motivation 升级</span><strong>In-Network Aggregation as a Service</strong>：顺着引导出的 motivation，接着从端网协同的角度考虑了`Reliability`和`Congestion-Control`。这里确实构成了 In-Network Aggregation as a service 的基本框架，但作为一个真正的集群 service 仍有很多隔离与调度问题需要考虑；全文主要在这里引导出思路，后续重点并不在 service 抽象本身。
 
 </div>
 </div>
@@ -825,33 +216,33 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（核心路径）</span><strong>直接告知系统的基本思路=>正常情况switch执行+异常情况再送往PS进行处理</strong>：Figure 4先让读者看懂一个最小案例：A片段命中空槽，在交换机内合并；B片段命中忙槽，直接继续送往PS。两种路径最终都由PS返回结果。
+<span class="atp-tag">核心路径</span><strong>一句话交代基本思路：正常命中走交换机，冲突异常回退给 PS</strong>。Fig. 4 先用最小案例演示：A 片段命中空槽，直接在交换机内合并；B 片段命中忙槽，直接继续送往 PS 兜底，两种路径最终都由 PS 统一返回结果。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（PS的角色）</span><strong>PS不是异常时才出现的组件</strong>：即便交换机完成了全部SUM，聚合结果仍要送到PS；由PS保存最终结果并负责广播参数ACK来释放交换机槽位。Overview先展示“与原系统相比执行方式怎样改变”，再进入寄存器与位图细节。
+<span class="atp-tag">PS 的角色</span><strong>PS 不是异常时才出现的组件</strong>：即便交换机完成了全部 SUM，聚合结果仍要送到 PS；由 PS 保存最终结果并负责广播参数 ACK 来释放交换机槽位。Overview 先展示“与原系统相比执行方式怎样改变”，再进入寄存器与位图细节。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step atp-step-Reflect">
 
-<span class="atp-tag">（写作借鉴）</span><strong>图7的“一图言之”表达形式</strong>：对于交换机内包含槽位分配、碰撞旁路、一级/二级位图切换、查重累加、计数判断与ACK释放的复杂流程，作者用Figure 7一张伪代码流程图完整呈现，描述复杂状态机时非常值得参考这种“一图言之”的形式。
+<span class="atp-tag">写作借鉴</span><strong>图 7 的“一图言之”表达形式</strong>：对于交换机内包含槽位分配、碰撞旁路、一级/二级位图切换、查重累加、计数判断与 ACK 释放的复杂流程，作者用 Figure 7 一张伪代码流程图完整呈现，描述复杂状态机时非常值得参考这种“一图言之”的形式。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（协议闭环）</span><strong>为什么分别写Switch Logic、End Host Logic与Reliability/CC？</strong>
+<span class="atp-tag">协议闭环</span><strong>为什么分别写 Switch Logic、End Host Logic 与 Reliability/CC？</strong>
 
-- <strong>Switch Logic回答局部动作</strong>：单包到来时检查哪个slot、是否碰撞、是否重复、是否凑齐聚合；
-- <strong>End Host Logic回答端到端完成</strong>：Worker如何发送与重传，PS如何接收原始或部分聚合结果并反馈新索引；
-- <strong>Reliability / CC解释异常与资源压力</strong>：构成“<strong>本地执行→跨节点协作→异常下继续完成</strong>”的完整闭环。
+- <strong>Switch Logic 回答局部动作</strong>：单包到来时检查哪个 slot、是否碰撞、是否重复、是否凑齐聚合；
+- <strong>End Host Logic 回答端到端完成</strong>：Worker 如何发送与重传，PS 如何接收原始或部分聚合结果并反馈新索引；
+- <strong>Reliability / CC 解释异常与资源压力</strong>：构成“<strong>本地执行→跨节点协作→异常下继续完成</strong>”的完整闭环。
 
 </div>
 </div>
-<p class="atp-caution">原文把交换机状态称为soft-state，但这不等于系统无状态，也不等于丢失后无成本。它的恢复依赖Worker和PS的协议配合。</p>
+<p class="atp-caution">原文把交换机状态称为 soft-state，但这不等于系统无状态，也不等于丢失后无成本。它的恢复依赖 Worker 和 PS 的协议配合。</p>
 </aside>
 </div>
 
@@ -875,7 +266,7 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（包头设计）</span><strong>Figure 5（16-Byte ATP Header）携带的四类信息</strong>：
+<span class="atp-tag">包头设计</span><strong>Figure 5（16-Byte ATP Header）携带的四类信息</strong>：
 
 - <strong>是谁</strong>：`jobIDAndSequenceNumber`区分作业与梯度片段；
 - <strong>去哪里</strong>：`aggregatorIndex`指向交换机中的聚合槽；
@@ -886,17 +277,17 @@ language: zh-CN
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（slot状态）</span><strong>Figure 6将包头方向与交换机本地状态接起来</strong>：`value`保存部分和，`bitmap / counter`跟踪已到达贡献，`identifier`区分作业片段，`timestamp`记录最近一次聚合更新。
+<span class="atp-tag">slot 状态</span><strong>Figure 6 将包头方向与交换机本地状态接起来</strong>：`value`保存部分和，`bitmap / counter`跟踪已到达贡献，`identifier`区分作业片段，`timestamp`记录最近一次聚合更新。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（物理边界）</span><strong>动态分配的是槽的使用权，系统规模同时受元数据位宽限制</strong>：物理register池在交换机启动时固定建立，后续Job动态占用和复用固定槽位；同时由于单层寄存器仅支持`32-bit`值，两级one-hot位图的编码上限为`32 × 32 = 1024`台主机（`n-bit`对应`n²` Workers）。
+<span class="atp-tag">物理边界</span><strong>动态分配的是槽的使用权，系统规模同时受元数据位宽限制</strong>：物理 register 池在交换机启动时固定建立，后续 Job 动态占用和复用固定槽位；同时由于单层寄存器仅支持`32-bit`值，两级 one-hot 位图的编码上限为`32 × 32 = 1024`台主机（`n-bit`对应`n²` Workers）。
 
 </div>
 </div>
-<p class="atp-caution">注意：`bitmap0`的一位表示本机架组内Worker；`bitmap1`的一位表示第二级的远端机架输入组或本地Worker，两者不是两个“全局Worker位图”。</p>
+<p class="atp-caution">注意：`bitmap0`的一位表示本机架组内 Worker；`bitmap1`的一位表示第二级的远端机架输入组或本地 Worker，两者不是两个“全局 Worker 位图”。</p>
 </aside>
 </div>
 
@@ -929,36 +320,35 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（核心概念区分）</span><strong>Inter-rack Aggregation vs. Rack-Scale Solution (RSS)</strong>：ATP在这里专门区分了跨机架聚合与单机架方案（RSS） =>这种Inter-rack Aggregation是指<strong>在PS所处的机架ToR交换机（SW2）上再进行一次二级聚合</strong>，从而减少需要将非最终聚合数据传输给PS的份数，避免数据搬运造成的带宽浪费。
+<span class="atp-tag">核心概念区分</span><strong>跨机架聚合 vs. 单机架方案（RSS）</strong>：ATP 专门区分了跨机架两级聚合与仅做机架内聚合的 RSS。所谓 Inter-rack Aggregation，是指<strong>在 PS 所在的机架 ToR 交换机（SW2）上再做一次二级聚合</strong>，从而减少涌向 PS 最后一跳的冗余数据份数。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（RSS的问题）</span><strong>只做本地ToR聚合（左图RSS）的代价</strong>：Rack 0（`W0=1, W1=2`）在`SW0`算出`SUM=3`，Rack 1（`W2=3, W3=4`）在`SW1`算出`SUM=7`，Rack 2（`W4=5, W5=6`）在`SW2`算出`SUM=11` =>三份partial结果仍分别穿过`SW2`进入PS（<strong>发送三份数据3、7、11</strong>），在`SW2 → PS`最后一跳产生`3×`流量。
+<span class="atp-tag">RSS 的问题</span><strong>只做本地 ToR 聚合（左图 RSS）的代价</strong>：Rack 0（`W0=1, W1=2`）在 `SW0` 算出 `SUM=3`，Rack 1 在 `SW1` 算出 `SUM=7`，Rack 2 在 `SW2` 算出 `SUM=11`——三份中间结果仍要分别穿过 `SW2` 进入 PS（<strong>发送三份数据 3、7、11</strong>），在 `SW2 → PS` 最后一跳形成 `3×` 流量。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（核心网权衡）</span><strong>为什么不把聚合上移到Spine核心交换机？</strong> =>网络内部的ECMP等动态路由变化会改变某台中间交换机实际看到哪些梯度流（无法天然确定自己的fan-in），迫使路由与聚合槽分配深度协同，极大增加协议复杂度。
-(md修改：这里需要解释或者画图说明一下什么是spine核心交换机)
+<span class="atp-tag">核心网权衡</span><strong>为什么不把聚合上移到 Spine 核心交换机？</strong>在数据中心常见的叶脊（Leaf-Spine）架构中，每个机架顶部的接入交换机称为 ToR（叶），它们向上与多台 Spine（脊核心交换机）全互联以提供跨机架多路径。如果把聚合放到 Spine 层，网络内部的 ECMP 动态路由会随时改变某台 Spine 实际看到哪些梯度流（无法事先确定自己的 fan-in 汇聚度），迫使路由与聚合槽分配深度耦合，极大增加协议复杂度。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（ATP两级设计）</span><strong>Worker ToR做第一级+ PS ToR做第二级（右图ATP）</strong> =>远端`SW0 (SUM=3)`和`SW1 (SUM=7)`的结果到达必经点`SW2`后，与本机架`W4=5, W5=6`在`SW2`内直接合并为`3+7+5+6 = 21`，<strong>仅向PS发送一份数据（21）</strong>。
+<span class="atp-tag">ATP 两级设计</span><strong>Worker ToR 做第一级 + PS ToR 做第二级（右图 ATP）</strong>：远端 `SW0 (SUM=3)` 与 `SW1 (SUM=7)` 的结果汇入必经点 `SW2` 后，与本机架 `W4=5, W5=6` 在 `SW2` 内合并为 `3+7+5+6 = 21`，<strong>最终只向 PS 发出一份数据（21）</strong>。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（实验闭环）</span><strong>设计点、对照与指标直接相连（§5.2.2 Figure 9）</strong> => “为什么增加第二级聚合”对应“只做本地聚合的RSS基线”，再对应“PS接收流量减少66%（由三份变一份）”。
+<span class="atp-tag">实验闭环</span><strong>设计点、基线与指标严密对应（§5.2.2 Fig. 9）</strong>：“为什么要做二级聚合”直接对标“只做本地聚合的 RSS 基线”，落到量化指标就是“PS 接收流量减少 66%（三份变一份）”。
 
 </div>
 </div>
-<p class="atp-caution">这项跨机架实验使用Tofino软件模拟器（因实验室只有一台物理Tofino交换机）。原文明确说明模拟器不能测真实吞吐；3×指PS接收流量之比，不能转写成训练速度提高3×。</p>
+<p class="atp-caution">这项跨机架实验使用 Tofino 软件模拟器（因实验室只有一台物理 Tofino 交换机）。原文明确说明模拟器不能测真实吞吐；3×指 PS 接收流量之比，不能转写成训练速度提高 3×。</p>
 </aside>
 </div>
 
@@ -991,36 +381,36 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（异常场景）</span><strong>先写出会卡住的具体情形（Collision Stall）</strong>：早来的`W0/W1`因目标slot忙而打上collision直达PS；晚来的`W2/W3`到达时该slot恰好空闲并留在交换机内聚合=>交换机仍在等凑齐四份贡献，但前两份已经绕过交换机去了PS，形成停滞。
+<span class="atp-tag">异常场景</span><strong>具体卡死情形（Collision Stall）</strong>：早到的 `W0/W1` 因目标槽位正忙被打上 collision 直达 PS；晚到的 `W2/W3` 抵达时该槽位恰好腾空并留在交换机内聚合。此时交换机死等凑齐四份贡献，而前两份早已绕过交换机去了 PS，于是陷入停滞。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（双重机制）</span><strong>重传解决当前片段，Rehash改善未来映射</strong>：
+<span class="atp-tag">双重机制</span><strong>重传解决当前片段，Rehash 改善未来映射</strong>：
 
-- <strong>超时重传（Retransmission）</strong>：将停滞纳入丢包恢复，由端侧超时重发`resend=1`梯度包，最终在PS补齐计算；
-- <strong>重哈希（Rehash）</strong>：PS根据collision标志计算并反馈新`aggregatorIndex`，让Worker在后续迭代避开容易冲突的位置。
-
-</div>
-<div class="atp-arrow">↓</div>
-<div class="atp-step">
-
-<span class="atp-tag">（两级恢复差异）</span><strong>两级恢复不同，来自两级状态粒度不同（对应Figure 17）</strong>：
-
-- <strong>第一级（Worker ToR）</strong>：保存组内细粒度Worker `bitmap0`，能判断某个重传贡献是否已计入，因此直接送出已有partial并释放slot（注：附录A.1 Fig. 17补齐了重要分支——即使重传包已被计入，同样会发送已有partial并释放槽位）；
-- <strong>第二级（PS ToR）</strong>：对每个第一级机架组只保留`1 bit`，不知道该组内部具体哪些Worker已包含在数值中，因此直接清空放弃该层状态，把重传包透传交给PS。
+- <strong>超时重传（Retransmission）</strong>：将停滞纳入丢包恢复，由端侧超时重发`resend=1`梯度包，最终在 PS 补齐计算；
+- <strong>重哈希（Rehash）</strong>：PS 根据 collision 标志计算并反馈新`aggregatorIndex`，让 Worker 在后续迭代避开容易冲突的位置。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（槽位回收）</span><strong>Timestamp的活性用途</strong>：Job异常退出后，PS可能永远不再返回匹配ACK。ATP在处理后续访问该index的报文时，顺便检查对应状态`timestamp`是否超时，以访问驱动的方式回收遗留slot。
+<span class="atp-tag">两级恢复差异</span><strong>两级恢复不同，来自两级状态粒度不同（对应 Figure 17）</strong>：
+
+- <strong>第一级（Worker ToR）</strong>：保存组内细粒度 Worker `bitmap0`，能判断某个重传贡献是否已计入，因此直接送出已有 partial 并释放 slot（注：附录 A.1 Fig. 17 补齐了重要分支——即使重传包已被计入，同样会发送已有 partial 并释放槽位）；
+- <strong>第二级（PS ToR）</strong>：对每个第一级机架组只保留`1 bit`，不知道该组内部具体哪些 Worker 已包含在数值中，因此直接清空放弃该层状态，把重传包透传交给 PS。
+
+</div>
+<div class="atp-arrow">↓</div>
+<div class="atp-step">
+
+<span class="atp-tag">槽位回收</span><strong>Timestamp 的活性用途</strong>：Job 异常退出后，PS 可能永远不再返回匹配 ACK。ATP 在处理后续访问该 index 的报文时，顺便检查对应状态`timestamp`是否超时，以访问驱动的方式回收遗留 slot。
 
 </div>
 </div>
 
-<p class="atp-caution">Bitmap能发现重叠，但不能拆开已累加的数值（例如<code>sum(W0,W1,W2)</code>不能仅凭bitmap减去W0），因此必须结合PS侧去重与端到端重传共同保证正确性。</p>
+<p class="atp-caution">Bitmap 能发现重叠，但不能拆开已累加的数值（例如<code>sum(W0,W1,W2)</code>不能仅凭 bitmap 减去 W0），因此必须结合 PS 侧去重与端到端重传共同保证正确性。</p>
 </aside>
 </div>
 
@@ -1043,29 +433,29 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（信号选择）</span><strong>为什么不采用TCP的RTT方式进行控制？</strong> => ATP的拥塞控制没有采用TCP中的RTT，主要是<strong>考虑到了多worker聚合过程中的同步等待延迟</strong>（Worker从发出梯度到收到Parameter ACK还要等待其他Worker的贡献；某个Worker晚发送会让早发送者测得很长RTT，即使网络没有任何拥塞）。
+<span class="atp-tag">信号选择</span><strong>为什么不能直接用 TCP 的 RTT 做拥塞控制？</strong>因为多 Worker 聚合存在天然的<strong>同步等待延迟</strong>——早发包的 Worker 必须等其他慢 Worker 到达后才能收到 Parameter ACK，即便网络毫无拥塞，它测到的 RTT 也会被人为拉长。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（ECN合并）</span><strong>采用交换机ECN标识拥塞，且在聚合时不能把标记“吃掉”</strong> =>启用交换机ECN标记作为主拥塞信号；每份到达分片包的ECN位通过按位或（`0 OR 1 OR 0 = 1`）合并进aggregator的ECN位（对应图7步骤⑦），只要任意一个输入分支经历拥塞，聚合输出就保留该标记。
+<span class="atp-tag">ECN 合并</span><strong>用交换机 ECN 标识拥塞，且聚合时绝不能把标记“吃掉”</strong>：ATP 以交换机 ECN 作为主拥塞信号，每份分片包的 ECN 位通过按位或（`0 OR 1 OR 0 = 1`）合并进聚合槽（对应 Fig. 7 步骤 ⑦）——只要任意输入分支经历拥塞，聚合输出就会保留该标记。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（窗口调节）</span><strong>aggregator将ECN标记最终传递回全体workers，调节端侧发送窗口size控制速率</strong> =>合并后的ECN随聚合结果到达PS，再复制到广播给所有Worker的Parameter ACK包中，使同一Job的所有Worker看到一致的反馈并调节在途发送窗口（初始窗口`200 packets`，低于阈值每ACK `+1 MTU`，高于阈值每窗口`+1 MTU`，收到ECN则窗口减半并更新阈值）=>解决多租户拥塞问题。
+<span class="atp-tag">窗口调节</span><strong>把合并后的 ECN 反馈给全体 Worker 同步降速</strong>：ECN 标记随聚合结果抵达 PS 后，再复制到广播给全体 Worker 的 Parameter ACK 中，使同一作业的所有 Worker 收到一致的拥塞信号并调节发送窗口（初始 `200 packets`，慢启动每 ACK `+1 MTU`，拥塞避免每窗口 `+1 MTU`，收到 ECN 则窗口减半并更新阈值），从而化解多租户拥塞。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（丢包协同）</span><strong>结合three out-of-order ACKs协同降速</strong> =>同时说明当端侧收到<strong>three out-of-order ACKs</strong>时，表明链路可能出现了拥塞丢包问题，此时同样触发发送窗口减半、调节发包速率，减轻链路压力。
+<span class="atp-tag">丢包协同</span><strong>结合三个乱序 ACK 协同降速</strong>：当端侧连续收到 <strong>three out-of-order ACKs</strong> 时，说明链路很可能发生了拥塞丢包，此时同样触发发送窗口减半，及时缓解链路压力。
 
 </div>
 </div>
-<p class="atp-caution">ECN是collective-level的拥塞通知；乱序ACK参与丢失检测并触发降窗。ECN自身不负责补齐丢失贡献，数据恢复仍由重传协议完成。</p>
+<p class="atp-caution">ECN 是 collective-level 的拥塞通知；乱序 ACK 参与丢失检测并触发降窗。ECN 自身不负责补齐丢失贡献，数据恢复仍由重传协议完成。</p>
 </aside>
 </div>
 
@@ -1099,35 +489,35 @@ language: zh-CN
 <aside class="atp-notes">
 <div class="atp-chain">
 <div class="atp-step atp-step-Reflect">
-<span class="atp-tag">（开篇结构）</span><strong>第四章Implementation开头值得学习：再一次强调了本工作的组成</strong> =>开篇第一句直接拎出实现的两部分核心：`ATP's implementation consists of (i) the protocol logic on P4 switches and end host, and (ii) hardware offloads to optimize small-packet performance.`
+<span class="atp-tag">开篇结构</span><strong>§4 Implementation 开篇重申系统全貌（值得借鉴的写法）</strong>：首句直接拎出实现的两大块——`(i) the protocol logic on P4 switches and end host` 与 `(ii) hardware offloads to optimize small-packet performance`，让读者进入工程细节前先看清全局。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（交换机实现）</span><strong>给出关键实现细节描述，不影响主线阅读但能勾起读者兴趣的细节放到附录</strong>：
+<span class="atp-tag">交换机实现</span><strong>给出关键实现细节描述，不影响主线阅读但能勾起读者兴趣的细节放到附录</strong>：
 
-- <strong>Two-pass突破解析限制</strong>：前人单次过流水线（single pass）包长受限于`184B`；ATP混用`resubmit`与`recirculate`实现<strong>two-pass</strong>，将最大包长提升至`306B`（留出4个switch stages给控制逻辑），并把流水线排布细节引向附录`§C`；
-- <strong>突破单次寄存器访问限制（Control logic）</strong>：利用向bitmap写1的幂等性（`old_bitmap OR packet_bitmap`），在一次stateful ALU操作中把旧bitmap输出到metadata并同时写回置位后的新值，后续读取metadata判断是否重复并决定是否执行SUM（核对作者公开代码[`common.p4`](https://github.com/in-ATP/ATP/blob/main/p4src/includes/common.p4#L27-L35)确认）；同时用梯度包分配槽位、用参数包释放槽位（跨包拆分访问）。
-
-</div>
-<div class="atp-arrow">↓</div>
-<div class="atp-step">
-<span class="atp-tag">（协议栈嵌入）</span><strong>介绍端侧协议栈的适配和嵌入：这里讲和其他工作如何集成、如何便于用户使用</strong> =>将ATP实现为<strong>BytePS plugin</strong>，无缝接入PyTorch、TensorFlow和MXNet，在Worker与PS通信时拦截`Push`和`Pull`调用，用户无需修改训练应用代码。
+- <strong>Two-pass 突破解析限制</strong>：前人单次过流水线（single pass）包长受限于`184B`；ATP 混用`resubmit`与`recirculate`实现<strong>two-pass</strong>，将最大包长提升至`306B`（留出 4 个 switch stages 给控制逻辑），并把流水线排布细节引向附录`§C`；
+- <strong>突破单次寄存器访问限制（Control logic）</strong>：利用向 bitmap 写 1 的幂等性（`old_bitmap OR packet_bitmap`），在一次 stateful ALU 操作中把旧 bitmap 输出到 metadata 并同时写回置位后的新值，后续读取 metadata 判断是否重复并决定是否执行 SUM（核对作者公开代码[`common.p4`](https://github.com/in-ATP/ATP/blob/main/p4src/includes/common.p4#L27-L35)确认）；同时用梯度包分配槽位、用参数包释放槽位（跨包拆分访问）。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
-<span class="atp-tag">（系统级优化）</span><strong>从系统的角度讲了小报文的处理优化，这些确实都是实现细节，适合放到第四章讲解=>同时这里还介绍了网卡对于收发包的作用，以及多线程的作用</strong>：
+<span class="atp-tag">协议栈嵌入</span><strong>端侧框架透明集成</strong>：ATP 实现为 <strong>BytePS plugin</strong>，无缝接入 PyTorch、TensorFlow 与 MXNet，在底层拦截 `Push` 和 `Pull` 调用，训练应用代码零修改。
 
-- <strong>网卡硬件卸载（TSO + MP-QP）</strong>：发送端利用`TSO`将分片卸载至NIC并通过大块DMA提升PCIe带宽；接收端利用`MP-QP`让单个描述符指定多个连续报文缓冲，将NIC内存占用降低至少`512×`，大幅减少收发调用与描述符DMA次数；
-- <strong>多线程负载均衡调度器</strong>：为了防止多线程处理报文时负载不均，每个Worker设置一个中心化调度器（centralized scheduler），维护各线程的总负载，收到待发送tensor时提取其大小并分配给当前负载最轻的线程。
+</div>
+<div class="atp-arrow">↓</div>
+<div class="atp-step">
+<span class="atp-tag">系统级优化</span><strong>端侧小报文收发优化与多线程协同</strong>（这类工程细节放在 §4 恰到好处）：
+
+- <strong>网卡硬件卸载（TSO + MP-QP）</strong>：发送端利用`TSO`将分片卸载至 NIC 并通过大块 DMA 提升 PCIe 带宽；接收端利用`MP-QP`让单个描述符指定多个连续报文缓冲，将 NIC 内存占用降低至少`512×`，大幅减少收发调用与描述符 DMA 次数；
+- <strong>多线程负载均衡调度器</strong>：为了防止多线程处理报文时负载不均，每个 Worker 设置一个中心化调度器（centralized scheduler），维护各线程的总负载，收到待发送 tensor 时提取其大小并分配给当前负载最轻的线程。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（公平对照与消融）</span><strong>讲清楚Baseline的实现配置，突出对照的公平实现</strong> =>在`Baseline Implementation`中专门交代：复现的SwitchML基线在端侧同样开启了TSO和MP-QP（仅未加交换机two-pass，包长为`180B`）；对于不易实现的baseline，可以在附录说明细节，并通过附录`§D.1`（Figure 19：TSO `3×`、MP-QP `1.47×`、two-pass `1.3×`，总计约`6×`）把工程优化的独立贡献归因清楚。
+<span class="atp-tag">公平对照与消融</span><strong>透明交代 Baseline 配置，剥离工程优化收益</strong>：`Baseline Implementation` 明确说明复现的 SwitchML 基线在端侧同样开启了 TSO 和 MP-QP（仅未加交换机 two-pass，包长 `180 B`）；并在附录 `§D.1`（Fig. 19）逐项归因 TSO `3×`、MP-QP `1.47×`、two-pass `1.3×`（合计约 `6×`）的独立贡献，保证对比绝对公平。
 
 </div>
 </div>
@@ -1153,19 +543,19 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（数值与控制分离）</span><strong>数值冻结，但完成状态继续走</strong>：ATP把FP32乘以`10^8`后量化为INT32。一旦累加溢出，交换机用饱和值（saturated value）冻结异常，不再相信该槽数值结果；但<strong>bitmap与完成计数仍继续正常推进</strong>。
+<span class="atp-tag">数值与控制分离</span><strong>数值冻结，但完成状态继续走</strong>：ATP 把 FP32 乘以`10^8`后量化为 INT32。一旦累加溢出，交换机用饱和值（saturated value）冻结异常，不再相信该槽数值结果；但<strong>bitmap 与完成计数仍继续正常推进</strong>。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（端侧重算）</span><strong>凑齐后回退端侧浮点求和</strong>：当完成条件达到后，PS收到带`overflow`标志的报文，随即请求该片段的原始FP32梯度，由所有Worker重传并在端侧重新精确求和。
+<span class="atp-tag">端侧重算</span><strong>凑齐后回退端侧浮点求和</strong>：当完成条件达到后，PS 收到带`overflow`标志的报文，随即请求该片段的原始 FP32 梯度，由所有 Worker 重传并在端侧重新精确求和。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（论证链条）</span><strong>学论证方式，也看类比边界</strong>：作者先承认最坏情况下要重传整个iteration的梯度→再引用低丢包率（`< 0.1%`）下训练吞吐无退化的实验→最后指出所测主流模型训练中实际overflow频率极低（`< 0.1%`），形成“<strong>异常代价→恢复实验→实际发生频率→应用总体收益</strong>”的完整论证链。
+<span class="atp-tag">论证链条</span><strong>学论证方式，也看类比边界</strong>：作者先承认最坏情况下要重传整个 iteration 的梯度→再引用低丢包率（`< 0.1%`）下训练吞吐无退化的实验→最后指出所测主流模型训练中实际 overflow 频率极低（`< 0.1%`），形成“<strong>异常代价→恢复实验→实际发生频率→应用总体收益</strong>”的完整论证链。
 
 </div>
 </div>
@@ -1198,36 +588,36 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step atp-step-Reflect">
 
-<span class="atp-tag">（评估主线）</span><strong>Evaluation开篇通过6个问题展示清晰的实验对比思路+对应的章节</strong>：先列出要回答的6个核心问题（单任务性能`§5.2.1`、跨机架`§5.2.2`、恢复开销`§5.2.3`、量化与精度`§5.3`、多租户动态分配`§5.4`、拥塞控制`§5.5`），让读者在看图前先清楚每一节为什么存在。
+<span class="atp-tag">评估主线</span><strong>Evaluation 开篇通过 6 个问题展示清晰的实验对比思路+对应的章节</strong>：先列出要回答的 6 个核心问题（单任务性能`§5.2.1`、跨机架`§5.2.2`、恢复开销`§5.2.3`、量化与精度`§5.3`、多租户动态分配`§5.4`、拥塞控制`§5.5`），让读者在看图前先清楚每一节为什么存在。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（Metric）</span><strong>三项核心性能指标</strong>：
+<span class="atp-tag">Metric</span><strong>三项核心性能指标</strong>：
 
-- <strong>Training throughput</strong>：面向DT任务的训练吞吐（按Worker数归一化的`images/sec`）；
+- <strong>Training throughput</strong>：面向 DT 任务的训练吞吐（按 Worker 数归一化的`images/sec`）；
 - <strong>Time-to-accuracy (TTA)</strong>：达到目标或最高精度所需的训练时间（证明加速同时不损模型收敛质量）；
-- <strong>Aggregation throughput</strong>：面向微基准的聚合吞吐（每个Worker每秒收到的参数总字节数`Gbps`）。
+- <strong>Aggregation throughput</strong>：面向微基准的聚合吞吐（每个 Worker 每秒收到的参数总字节数`Gbps`）。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（Baselines）</span><strong>第五章的Baseline详细说明</strong>：
+<span class="atp-tag">Baselines</span><strong>第五章的 Baseline 详细说明</strong>：
 
-- <strong>BytePS（TCP / RoCEv2 RDMA）</strong>：同为Worker–PS架构，除默认`Nto1`（单PS）外，还专门优化配置了与Worker数相等的<strong>多PS模式（`NtoN`，将N个PS与N个Worker同机共置）</strong>以消除单PS接收瓶颈；
-- <strong>SwitchML</strong>：作者公平复现的单任务在网聚合SOTA基线；
-- <strong>Horovod（TCP / RDMA）</strong>：代表Ring All-Reduce架构的主流基线。
+- <strong>BytePS（TCP / RoCEv2 RDMA）</strong>：同为 Worker–PS 架构，除默认`Nto1`（单 PS）外，还专门优化配置了与 Worker 数相等的<strong>多 PS 模式（`NtoN`，将 N 个 PS 与 N 个 Worker 同机共置）</strong>以消除单 PS 接收瓶颈；
+- <strong>SwitchML</strong>：作者公平复现的单任务在网聚合 SOTA 基线；
+- <strong>Horovod（TCP / RDMA）</strong>：代表 Ring All-Reduce 架构的主流基线。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（Workloads）</span><strong>Workload的选择说明</strong>：
+<span class="atp-tag">Workloads</span><strong>Workload 的选择说明</strong>：
 
-- <strong>真实模型</strong>：评估7种主流模型，重点以<strong>VGG16（528MB，代表网络通信密集型）</strong>和<strong>ResNet50（98MB，代表计算密集型）</strong>作为核心代表（默认8 Workers）；
-- <strong>合成微基准（Aggregation Microbenchmark）</strong>：每个Worker持续反复传输等大小`4MB` tensor（BytePS支持的最大尺寸），<strong>始终有数据发送、没有任何"off"阶段</strong>，用于剥离计算间隔测试极限持续聚合性能。
+- <strong>真实模型</strong>：评估 7 种主流模型，重点以<strong>VGG16（528MB，代表网络通信密集型）</strong>和<strong>ResNet50（98MB，代表计算密集型）</strong>作为核心代表（默认 8 Workers）；
+- <strong>合成微基准（Aggregation Microbenchmark）</strong>：每个 Worker 持续反复传输等大小`4MB` tensor（BytePS 支持的最大尺寸），<strong>始终有数据发送、没有任何"off"阶段</strong>，用于剥离计算间隔测试极限持续聚合性能。
 
 </div>
 </div>
@@ -1256,26 +646,26 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（实验构造）</span><strong>单台交换机模拟双Job争用100Gbps瓶颈的Dumbbell拓扑</strong>：同时运行2个VGG16任务（每个Job各3个Workers + 1个PS），将每个Job的1个Worker与另外2个Workers分隔在瓶颈两侧，使两个Job的跨侧流量共享一条`100Gbps`链路。
+<span class="atp-tag">实验构造</span><strong>单台交换机模拟双 Job 争用 100Gbps 瓶颈的 Dumbbell 拓扑</strong>：同时运行 2 个 VGG16 任务（每个 Job 各 3 个 Workers + 1 个 PS），将每个 Job 的 1 个 Worker 与另外 2 个 Workers 分隔在瓶颈两侧，使两个 Job 的跨侧流量共享一条`100Gbps`链路。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（拓扑理解）</span><strong>结合逻辑结构图理解单交换机放置（见左下重绘图）</strong>：
+<span class="atp-tag">拓扑理解</span><strong>结合逻辑结构图理解单交换机放置（见左下重绘图）</strong>：
 
-- <strong>标准Dumbbell拓扑</strong>：左右各有一台交换节点（`R1`、`R2`），所有跨侧流量共享中间`100Gbps` Bottleneck链路；
-- <strong>ATP单交换机下的双Job逻辑结构</strong>：对于<strong>Job A</strong>，`worker 1`在左、`worker 2/3`在右（`1 : 2`跨侧）；对于<strong>Job B</strong>，`worker 2/3`在左、`worker 1`在右（`2 : 1`跨侧），两幅图中的`switch`为同一台物理交换机。
+- <strong>标准 Dumbbell 拓扑</strong>：左右各有一台交换节点（`R1`、`R2`），所有跨侧流量共享中间`100Gbps` Bottleneck 链路；
+- <strong>ATP 单交换机下的双 Job 逻辑结构</strong>：对于<strong>Job A</strong>，`worker 1`在左、`worker 2/3`在右（`1 : 2`跨侧）；对于<strong>Job B</strong>，`worker 2/3`在左、`worker 1`在右（`2 : 1`跨侧），两幅图中的`switch`为同一台物理交换机。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（实验结论）</span><strong>Figure 12端到端收敛加速</strong>：在双任务共享瓶颈下，ATP的Job 1与Job 2达到`75%` Top-5精度的训练时间（TTA）显著短于BytePS NtoN RDMA与Horovod RDMA。
+<span class="atp-tag">实验结论</span><strong>Figure 12 端到端收敛加速</strong>：在双任务共享瓶颈下，ATP 的 Job 1 与 Job 2 达到`75%` Top-5 精度的训练时间（TTA）显著短于 BytePS NtoN RDMA 与 Horovod RDMA。
 
 </div>
 </div>
-<p class="atp-caution">注：共享同一台物理switch不自动等于共享100G物理链路，具体取决于哪条端口/回环链路由两Job共同经过；Figure 12提供的是端到端TTA证据。</p>
+<p class="atp-caution">注：共享同一台物理 switch 不自动等于共享 100G 物理链路，具体取决于哪条端口/回环链路由两 Job 共同经过；Figure 12 提供的是端到端 TTA 证据。</p>
 </aside>
 </div>
 
@@ -1303,37 +693,37 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（对比基线）</span><strong>ATP动态共享vs. SwitchML平均静态分区扩展</strong>：同时启动3个相同的VGG16任务连接至一台交换机；ATP动态共享所有aggregator（任一任务进入off阶段时其槽位可供其他任务借用），而静态方案对SwitchML做平均静态分区扩展（每个任务固定分配`1/3`的aggregators）。
+<span class="atp-tag">对比基线</span><strong>ATP 动态共享 vs. SwitchML 平均静态分区扩展</strong>：同时启动 3 个相同的 VGG16 任务连接至一台交换机；ATP 动态共享所有 aggregator（任一任务进入 off 阶段时其槽位可供其他任务借用），而静态方案对 SwitchML 做平均静态分区扩展（每个任务固定分配`1/3`的 aggregators）。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（标定PTA）</span><strong>先找到让3个job中每个job达到最大训练吞吐的aggregator数量（`100% PTA = 1980`）</strong> =>我认为这应该是对每个job单独调整aggregator的数量进行测试标定（在实际多租户场景下，不同任务所需要的aggregator数量应当不同）。
+<span class="atp-tag">标定 PTA</span><strong>先标定单作业跑满峰值吞吐所需的聚合槽数（`100% PTA = 1980`）</strong>：这应当是对单个作业逐步调节聚合槽数量标定出的基准值（真实多租户下，不同模型所需的 PTA 规模各有差异）。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（物理机理）</span><strong>为什么aggregator数量能决定最大吞吐？</strong> =>因为<strong>aggregator的数量决定了交换机并发处理报文聚合的程度（在途并发窗口）</strong>，所以调整aggregator的数量可以使得交换机到PS的链路打满带宽。
+<span class="atp-tag">物理机理</span><strong>为什么聚合槽数量直接决定吞吐上限？</strong>因为<strong>聚合槽总数决定了交换机能同时承载的在途聚合并发窗口</strong>，只有槽位足够多，才能持续喂满交换机到 PS 的链路带宽。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（33%压测）</span><strong>将总预算从100% PTA调低到33% PTA（`660`个）</strong> =>这里调整到`33%`应该是为了<strong>制造资源不足的竞争场景，从而体现动态利用的优势</strong>；使用`33%`恰好说明<strong>当前的交换机资源只够1个job打满带宽</strong>，取值比较合理（不过单看Figure 13a这张汇总折线图本身还略显简单）。
+<span class="atp-tag">33% 压测</span><strong>将总预算压低到 33% PTA（`660` 个槽）</strong>：面对 3 个并发作业，把总资源压到 `33%` 恰好意味着<strong>全部槽位只够 1 个作业独自打满带宽</strong>，从而精准构造出资源紧缺的竞争场景，凸显动态复用的收益（不过单看 Fig. 13a 汇总曲线本身信息略简略）。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（Hash收敛）</span><strong>Figure 13(b)：展示动态场景下因Hash碰撞回退到PS聚合的频次变化</strong> =>展示了在`100% PTA`下启动时因hash冲突回退到PS聚合的频次，以及随后由<strong>动态hash调整（hash-collision avoidance）</strong>在约`500ms`（横轴刻度50，单位`10ms`）后逐渐降低至0的过程，体现了动态hash重分配的效果。
+<span class="atp-tag">Hash 收敛</span><strong>Fig. 13(b)：观察 Hash 碰撞回退频次的动态收敛</strong>。在 `100% PTA` 启动初期，各作业存在一定哈希冲突并回退到 PS；随后靠<strong>动态哈希避碰（hash-collision avoidance）</strong>在约 `500 ms`（横轴刻度 50，每格 `10 ms`）内将碰撞逐步压到 0。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step atp-step-Reflect">
 
-<span class="atp-tag">（读图存疑）</span><strong>Figure 13(b)未交代清楚的细节</strong>：这里原文没具体介绍该子图对应哪个workload阶段下的多job（初看容易猜测是否只是简单的allreduce-microbenchmark），而且<strong>没介绍这里的多job是同时同步启动还是异步启动，对于横轴`35`（即`350ms`）左右的hash碰撞突发尖峰也没有给出解释</strong>。
+<span class="atp-tag">读图存疑</span><strong>Figure 13(b)未交代清楚的细节</strong>：这里原文没具体介绍该子图对应哪个 workload 阶段下的多 job（初看容易猜测是否只是简单的 allreduce-microbenchmark），而且<strong>没介绍这里的多 job 是同时同步启动还是异步启动，对于横轴`35`（即`350ms`）左右的 hash 碰撞突发尖峰也没有给出解释</strong>。
 
 </div>
 </div>
@@ -1364,19 +754,19 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（动态性展示）</span><strong>Figure 13(c)：说明动态场景下资源不足（33% PTA）时每个job的aggregation情况，表达出了“动态性”</strong> =>曲线展示了每`10ms`在交换机内完成的聚合次数：当某一个job进入off phase（在网聚合降为0，例如sample 120处的红色Job 3）时，其余正在通信的Job 1和Job 2在网聚合次数立即上升，直到sample 180处Job 3恢复发送。
+<span class="atp-tag">动态性展示</span><strong>Fig. 13(c)：直击 33% PTA 资源紧缺下的动态错峰复用</strong>。曲线记录每 `10 ms` 内各作业在交换机完成的聚合次数：当某个作业进入 off phase（例如 sample 120 处红色 Job 3 归零）时，其余正在通信的 Job 1 与 Job 2 的在网聚合量立刻抬升，直到 sample 180 处 Job 3 恢复通信。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step atp-step-Reflect">
 
-<span class="atp-tag">（批判思考）</span><strong>机制有效性与应用/系统服务级性能的边界</strong>：其实相反我倒是感觉Figure 13(a/b/c)这三个动态multi-job的实验数据，并没有很好地体现在<strong>application-level或者完整系统服务（in-network service）</strong>下的复杂多租户性能，更多<strong>只能说明动态共享与重哈希机制本身的有效性</strong>。
+<span class="atp-tag">批判思考</span><strong>机制有效性与应用/系统服务级性能的边界</strong>：其实相反我倒是感觉 Figure 13(a/b/c)这三个动态 multi-job 的实验数据，并没有很好地体现在<strong>application-level 或者完整系统服务（in-network service）</strong>下的复杂多租户性能，更多<strong>只能说明动态共享与重哈希机制本身的有效性</strong>。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（大规模消融）</span><strong>Figure 14（§5.4.2）：接着做了在更多job（2～8个microbenchmark jobs）情况下的消融对比实验</strong> =>对比`Hash-based dynamic`（开启随机化哈希）、`Linear-based dynamic`（关闭哈希，按`index = seq_num % N`顺序映射）与`Static`静态分区=>验证了若不开启随机化Hash，多作业连续梯度分片会发生严重碰撞并引发大量重传，从而证明动态哈希函数在扩展任务数时的有效性。
+<span class="atp-tag">大规模消融</span><strong>Fig. 14（§5.4.2）：扩展到 2–8 个作业的哈希机制消融</strong>。对比 `Hash-based dynamic`（随机化哈希）、`Linear-based dynamic`（按 `index = seq_num % N` 顺序映射）与 `Static` 静态分区，证明若关闭随机化哈希，多作业连续梯度分片会剧烈撞槽并诱发大量重传。
 
 </div>
 </div>
@@ -1403,25 +793,25 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step">
 
-<span class="atp-tag">（实验意义）</span><strong>做了拥塞控制的消融实验，这个实验的意义感觉还不错，对比效果很明显</strong> =>启动单个8-Worker VGG16任务运行10个iterations，仅分配峰值所需聚合器数量的`50%`，以此模拟后台其他ATP任务争用交换机资源。
+<span class="atp-tag">实验构造</span><strong>拥塞控制消融实验（对比非常直观）</strong>：启动 1 个 8-Worker VGG16 作业跑 10 轮迭代，故意只给峰值所需聚合槽的 `50%`，借此稳定模拟多租户抢槽后的回退压力。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（Incast成因）</span><strong>回忆ATP的回退机制：为什么槽位不足会触发Incast？</strong> => ATP是在发生交换机槽位竞争或异常后，将未能聚合的分片直接交给PS进行处理；因此，当50%流量绕过交换机、由多worker（8 Workers）同时直接给到单台PS进行聚合时，就会触发严重的<strong>流量集中（8-to-1 incast）</strong>。
+<span class="atp-tag">Incast 成因</span><strong>为什么槽位不足会立刻诱发 Incast？</strong>因为 ATP 在槽位竞争失败时会把分片直接回退给 PS——当 50% 流量绕过交换机、由 8 个 Worker 同时直扑单台 PS 时，就会在 PS 入口形成剧烈的 <strong>8-to-1 Incast</strong>。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step atp-step-Reflect">
 
-<span class="atp-tag">（ATP with CC）</span><strong>带有CC的表现（红线）与未解释的尖峰疑问</strong> =>在该异常情况下，带有CC的ATP可以在<strong>PS总接收带宽饱和于`60Gbps`（见`§D.1`）</strong>的情况下，让8个worker中的每个worker稳定实现约<strong>`7.5Gbps`</strong>的带宽（训练吞吐达`66.8 img/s`） => <strong>不过原文并没解释红线为何会出现激增，尤其是最后训练完成前的那次尖峰激增</strong>。
+<span class="atp-tag">ATP with CC</span><strong>开启拥塞控制的表现（红线）与遗留疑问</strong>：在 PS 总接收带宽饱和于 `60 Gbps`（见 `§D.1`）的前提下，带 CC 的 ATP 让 8 个 Worker 各自稳定维持约 <strong>`7.5 Gbps`</strong>（训练吞吐 `66.8 img/s`）。<strong>不过原文并未解释红线为何会出现激增，尤其是训练尾声的那次显著尖峰。</strong>
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（ATP without CC）</span><strong>不带CC的崩溃表现（绿线）</strong> =>关闭拥塞控制后，incast引发频繁丢包与重传恢复开销：<strong>只有少部分时刻可以成功，大部分时刻聚合一直失败并且处于超时等待状态</strong>（goodput在`4Gbps`与`0`之间剧烈波动，训练吞吐跌至`23.2 img/s`，下降`65%`）。
+<span class="atp-tag">ATP without CC</span><strong>关闭拥塞控制的崩溃表现（绿线）</strong>：失去 CC 后，Incast 引发高频丢包与重传——<strong>大多数时间聚合都在超时空等</strong>，goodput 在 `4 Gbps` 与 `0` 之间剧烈震荡，训练吞吐暴跌 `65%` 至 `23.2 img/s`。
 
 </div>
 </div>
@@ -1474,25 +864,25 @@ language: zh-CN
 <div class="atp-chain">
 <div class="atp-step atp-step-Reflect">
 
-<span class="atp-tag">（系统完整性）</span><strong>ATP值得学习的一点：在“设计过程+实验评估过程”都考虑到了拥塞的情况，考虑到了网络协议栈共存的事情，使其合理化</strong> =>构建受控实验，测试在存在能跑满线速的background flow（常规TCP/RDMA流量）竞争下ATP的性能。
+<span class="atp-tag">系统完整性</span><strong>与传统背景流量共存验证</strong>：ATP 难能可贵的地方在于，从协议设计到评估都把与常规 TCP/RDMA 流量和平共存纳入考量——专门构造了存在满速背景流竞争的受控实验。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（Figure 16(a)）</span><strong>16a的实验含义（真实VGG16负载，需求低于Fair Share）</strong>：在`25s–75s`的过程产生ATP流量，这里在<strong>保证VGG16最大带宽（黑色虚线峰值）的基础上，动态调度了non-ATP的带宽，且两者的带宽和（红线）=总带宽</strong> =>表示ATP可以实现<strong>max-min fair allocation</strong>：需求较低的流获得自己需要的全部带宽，而不是强行占用50%平均份额；剩余容量全部留给需求更高的流。
+<span class="atp-tag">Fig. 16(a)</span><strong>真实 VGG16 负载（需求低于 Fair Share）</strong>：`25s–75s` 间叠加 ATP 流量后，系统在<strong>保障 VGG16 吃满自身需求峰值（黑虚线）的前提下，把全部剩余带宽动态让给 non-ATP 流量，两者之和（红线）紧贴总带宽</strong>——实现了理想的 <strong>max-min 公平分配</strong>。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（Figure 16(b)）</span><strong>16b的实验含义（Microbenchmark负载，需求高于Fair Share）</strong>：是在microbenchmark下测试，即没有compute间隔，加大了ATP流量带宽的占用（独占峰值高于公平份额） =>这里<strong>ATP的流量并未达到其独占峰值，而是和non-ATP形成了近似平分的fair allocation，并且两者之和接近100Gbps链路线速</strong>，表现非常合理。
+<span class="atp-tag">Fig. 16(b)</span><strong>Microbenchmark 满载压测（需求高于 Fair Share）</strong>：去掉计算间隙把 ATP 流量拉满后，<strong>ATP 并未霸占全部带宽，而是与 non-ATP 流量近似平分链路，且总吞吐紧贴 100 Gbps 线速</strong>，公平性与利用率兼得。
 
 </div>
 <div class="atp-arrow">↓</div>
 <div class="atp-step">
 
-<span class="atp-tag">（附录边界）</span><strong>附录Figure 20：作者自己给出了多租户共享公平性的边界</strong>：比较了VGG16的`3+3`与`2+5` Worker配置，以及`VGG16 + ResNet50`异构组合=>相似负载下分配较均衡，但在异构工作负载之间，无中心协调的抢占机制会自然倾向于<strong>Worker数量更少（每槽等待时间更短）或模型更大（发包更密集）</strong>的任务。
+<span class="atp-tag">附录边界</span><strong>附录 Fig. 20：坦诚交代多租户公平性的真实边界</strong>。对比 VGG16 的 `3+3` 与 `2+5` Worker 组合及 `VGG16 + ResNet50` 异构混跑：相似负载下分配均衡，但在异构任务间，无中心抢占机制会自然偏向 <strong>Worker 更少（单槽等待更短）或模型更大（发包更密）</strong>的一方。
 
 </div>
 </div>
@@ -1503,30 +893,17 @@ language: zh-CN
 
 <div class="atp-quick-index">
 
-|值得复用的研究与写作方法| ATP中的对应位置|迁移到自己系统工作时的检验问题|
+|值得复用的研究与写作方法| ATP 中的对应位置|迁移到自己系统工作时的检验问题|
 | :--- | :--- | :--- |
-| <strong>先改变问题场景，再介绍系统</strong> | §1 Introduction：从单任务SwitchML走向多租户多机架共享|变化的核心是workload特性、服务抽象，还是底层硬件平台限制？ |
-| <strong>用直观观察实验引出Motivation</strong> | §2.2 Figure 3：展示VGG16的`on/off`通信间隙|观察到的是间接现象还是直接证据？如何用后续受控实验闭环验证？ |
+| <strong>先改变问题场景，再介绍系统</strong> | §1 Introduction：从单任务 SwitchML 走向多租户多机架共享|变化的核心是 workload 特性、服务抽象，还是底层硬件平台限制？ |
+| <strong>用直观观察实验引出 Motivation</strong> | §2.2 Figure 3：展示 VGG16 的`on/off`通信间隙|观察到的是间接现象还是直接证据？如何用后续受控实验闭环验证？ |
 | <strong>复杂协议流程“一图言之”</strong> | §3.5 Figure 7：用单张流程图讲清交换机全部分支|能否把分散在多段文字里的状态机分支浓缩成一张自包含的逻辑流程图？ |
 | <strong>实现章节开篇重申架构，细节引向附录</strong> | §4 Implementation：开篇点明两部分组成，流水线细节放`§C` |哪些是支撑核心叙事的系统折中（放正文），哪些是可复现工程细节（放附录）？ |
-| <strong>利用运算性质突破硬件单次访问限制</strong> | §4 Control logic：利用bitmap按位或（`OR`）置位的幂等性|面对硬件流水线单次读写约束时，能否利用状态幂等性或跨包拆分重排依赖？ |
-| <strong>突出Baseline的公平实现与独立消融</strong> | §4 Baseline Implementation +附录Figure 19 |基线是否开启了同等的端侧工程优化（TSO/MP-QP）？系统加速比中工程优化与核心机制各占多少？ |
-| <strong>实验开篇先立问题清单，再逐节对标验证</strong> | §5 Evaluation：6个问题对应`§5.2–5.5`，先校准PTA再做`33%`压测|每张实验图回答的具体问题是什么？除了吞吐均值，时序图能否解释内部机制（以及是否存在未解释的尖峰）？ |
+| <strong>利用运算性质突破硬件单次访问限制</strong> | §4 Control logic：利用 bitmap 按位或（`OR`）置位的幂等性|面对硬件流水线单次读写约束时，能否利用状态幂等性或跨包拆分重排依赖？ |
+| <strong>突出 Baseline 的公平实现与独立消融</strong> | §4 Baseline Implementation +附录 Figure 19 |基线是否开启了同等的端侧工程优化（TSO/MP-QP）？系统加速比中工程优化与核心机制各占多少？ |
+| <strong>实验开篇先立问题清单，再逐节对标验证</strong> | §5 Evaluation：6 个问题对应`§5.2–5.5`，先校准 PTA 再做`33%`压测|每张实验图回答的具体问题是什么？除了吞吐均值，时序图能否解释内部机制（以及是否存在未解释的尖峰）？ |
 
 </div>
 
-<script>
-document.addEventListener('click', function (event) {
-  const button = event.target.closest('.atp-view-btn');
-  if (!button) return;
-  const reading = document.getElementById('atp-reading-root');
-  reading.classList.toggle('atp-wide-mode', button.dataset.view === 'wide');
-  reading.querySelectorAll('.atp-view-btn').forEach(function (item) {
-    const active = item === button;
-    item.classList.toggle('active', active);
-    item.setAttribute('aria-pressed', String(active));
-  });
-});
-</script>
 
 </div>

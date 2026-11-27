@@ -61,9 +61,10 @@ test("homepage places Series first and shows the latest three notes", async () =
   const dates = [...recent.matchAll(/datetime="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(dates, [...dates].sort().reverse());
   const series = home.split("<!-- content:series:start -->")[1].split("<!-- content:series:end -->")[0];
-  const hrefs = [...series.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+  const hrefs = [...series.matchAll(/href="([^"]+)"/g)].map(match => match[1].split(/[?#]/)[0]);
   for (const href of hrefs) assert((await fs.stat(new URL(`dist/${href}index.html`, root))).isFile(), fileURLToPath(root) + href);
-  assert(series.includes("hardware-domain-specific-design-2022-2026"));
+  assert(series.includes("./notes/?series=Paper%20Reading"));
+  assert(series.includes("./notes/?series=Chip%20Design"));
 });
 
 test("Notes archive exposes every published article, including older imported notes", async () => {

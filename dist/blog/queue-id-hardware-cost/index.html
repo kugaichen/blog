@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fdfcf9" />
+    <meta name="description" content="从一个计数器扩成 1024 个队列的计数表，追踪多出一个运行期下标如何在 FPGA 上引出选路树、读写端口、同步读延迟与 FF / LUTRAM / BRAM 选型权衡。" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="代码里只多了一个 [queue_id]，硬件为何天翻地覆？ — Kugai Chen" />
+    <meta property="og:description" content="从一个计数器扩成 1024 个队列的计数表，追踪多出一个运行期下标如何在 FPGA 上引出选路树、读写端口、同步读延迟与 FF / LUTRAM / BRAM 选型权衡。" />
+    <meta property="og:url" content="https://kugaichen.github.io/blog/blog/queue-id-hardware-cost/" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="application/rss+xml" title="Research Notes — Kugai Chen" href="../../rss.xml" />
+    <title>代码里只多了一个 [queue_id]，硬件为何天翻地覆？ — Kugai Chen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Noto+Serif+SC:wght@400;600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Serif+4:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../styles.css" />
+    <link rel="stylesheet" href="../../article.css" />
+    <script src="../../site-ui.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#article">Skip to article</a>
+    <header class="site-header article-site-header">
+      <a class="brand" href="../../">Kugai Chen</a>
+      <nav class="article-nav" aria-label="Primary navigation">
+        <a href="../../notes/">Notes</a>
+        <a href="../../papers/">Map</a>
+        <a href="../../#series">Series</a>
+        <span class="article-header-controls">
+          <button type="button" class="ui-control-btn" data-toggle-font aria-pressed="false">无衬线</button>
+          <button type="button" class="ui-control-btn" data-toggle-theme aria-pressed="false">暗色</button>
+        </span>
+      </nav>
+    </header>
+    <div class="reading-progress" aria-hidden="true"><div class="reading-progress-bar"></div></div>
+
+    <main class="article-page" id="article">
+      <header class="article-hero">
+        <p class="article-series"><a href="../../notes/?series=Chip%20Design">Chip Design</a></p>
+        <h1>代码里只多了一个 [queue_id]，硬件为何天翻地覆？</h1>
+        <p class="article-byline">
+          <span>Kugai Chen</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <time datetime="2026-11-26">November 26, 2026</time>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-stat">约 5 分钟阅读</span>
+        </p>
+      </header>
+      <div class="post-content-shell">
+
+        <nav class="article-toc" aria-label="Table of contents">
+          <details class="toc-disclosure" open>
+            <summary class="toc-heading"><span>目录</span><span class="toc-count">5 个章节</span><span class="toc-current"><span class="toc-current-title"></span><span class="toc-current-position"></span></span></summary>
+            <ul><li><a href="#一个计数器-查询省下的工作去了哪里" data-section-title="一个计数器">一个计数器：查询省下的工作去了哪里？</a></li>
+<li><a href="#两笔分配-先区分读值与写回" data-section-title="两笔分配">两笔分配：先区分读值与写回</a></li>
+<li><a href="#一张-ff-表-先跟踪一位的选路" data-section-title="一张 FF 表">一张 FF 表：先跟踪一位的选路</a></li>
+<li><a href="#放大到-4-kb-存储之外还要付出什么" data-section-title="放大到 4 KB">放大到 4 KB：存储之外还要付出什么？</a></li>
+<li><a href="#回到-vivado-按访问方式选资源" data-section-title="回到 Vivado">回到 Vivado：按访问方式选资源</a></li></ul>
+          </details>
+        </nav>
+        <article class="article-body">
+<blockquote class="article-abstract"><p><span class="annotation-label">导读：</span> 在软件或 RTL 代码里，把单个变量 <code>free_count</code> 改成数组 <code>count[queue_id]</code> 似乎只多了一对方括号；但在真实芯片与 FPGA 里，这一行改动会把“直接连到减法器的寄存器”，变成涉及<strong>地址选路树、存储端口带宽、同步读延迟与在途转发</strong>的系统工程问题。本文沿着“单个计数器 → 4×3 迷你 FF 表 → 4 KB 队列表 → Vivado 资源选型”的阶梯，把这背后的硬件代价一步步拆透。</p>
+</blockquote>
+<p><code>free_count</code> 的 Q 端可以直接连到减法器。改成 <code>count[queue_id]</code> 后，电路必须先根据运行时的地址选出一个字，才能更新它。</p>
+<p><strong>这次变化增加了选址问题，也带来了存储端口和读延迟的约束。</strong> 下面先看一个计数器如何更新，再把它扩成一张队列表。</p>
+<h2 id="一个计数器-查询省下的工作去了哪里"><a class="heading-anchor" href="#一个计数器-查询省下的工作去了哪里" aria-label="Link to this section">#</a>一个计数器：查询省下的工作去了哪里？</h2>
+<p>假设一个缓冲池有 1024 个槽，查询剩余容量有两种常见做法：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>做法</th>
+<th>查询时</th>
+<th>状态变化时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>统计占用位图</td>
+<td>数出位图中的空闲槽</td>
+<td>更新对应槽的占用位</td>
+</tr>
+<tr>
+<td>保存 <code>free_count</code></td>
+<td>直接读取计数值</td>
+<td>成功分配减一，成功释放加一</td>
+</tr>
+</tbody></table></div>
+<p><code>free_count</code> 要表示 <code>0～1024</code>，共需 <strong>11 位</strong>。它省掉了查询时的统计开销，但每次分配和释放都必须维护这个数。即使两笔分配拿走不同的槽，也会竞争更新同一个计数器。</p>
+<h2 id="两笔分配-先区分读值与写回"><a class="heading-anchor" href="#两笔分配-先区分读值与写回" aria-label="Link to this section">#</a>两笔分配：先区分读值与写回</h2>
+<p>假设初值为 <code>8</code>，连续分配两次。本例采用以下时序条件：</p>
+<ul>
+<li><strong>FF（触发器）</strong>：Q 端持续输出当前值，减法器能在一个周期内完成计算。</li>
+<li><strong>单端口同步 SRAM</strong>：每拍只能读或写一次，读结果下一拍可用；没有缓存或旁路，减法与写回安排在读操作的下一拍。</li>
+</ul>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>实现</th>
+<th>第 1 拍</th>
+<th>第 2 拍</th>
+<th>第 3 拍</th>
+<th>第 4 拍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FF</td>
+<td>更新为 7</td>
+<td>更新为 6</td>
+<td>已完成</td>
+<td>已完成</td>
+</tr>
+<tr>
+<td>单端口 SRAM</td>
+<td>读出 8</td>
+<td>写回 7</td>
+<td>读出 7</td>
+<td>写回 6</td>
+</tr>
+</tbody></table></div>
+<p><strong>FF 的反馈路径是 <code>Q → 减法器 → D</code>。</strong> 第一拍的采样沿之前，D 已经算出 <code>7</code>；沿后 Q 更新为 <code>7</code>，减法器继续算出 <code>6</code>，供下一拍采样。</p>
+<p><strong>SRAM 要先读，再占用端口写回。</strong> 在上述条件下，每笔更新占两次端口，持续更新的吞吐上限为 <strong>0.5 笔/拍</strong>；FF 路径可达 <strong>1 笔/拍</strong>。这是按周期比较，实际每秒能处理多少笔，还取决于各自的工作频率。</p>
+<h2 id="一张-ff-表-先跟踪一位的选路"><a class="heading-anchor" href="#一张-ff-表-先跟踪一位的选路" aria-label="Link to this section">#</a>一张 FF 表：先跟踪一位的选路</h2>
+<p>将表缩到 <strong>4 项 × 3 位</strong>，四项依次保存 <code>101</code>、<code>011</code>、<code>110</code>、<code>001</code>。现在要用地址 <code>10</code> 读出第三项。</p>
+<figure><a class="article-image-link" href="figures/ff-table-bit-selection.svg" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/ff-table-bit-selection.svg" alt="4 项 × 3 位 FF 表：地址 10 选择第三项。" loading="lazy"></a><figcaption>4 项 × 3 位 FF 表：地址 10 选择第三项。</figcaption></figure>
+<p>沿图中的最低位走一遍：</p>
+<ol>
+<li><strong>输入</strong>：四项的最低位分别为 <code>1、1、0、1</code>，各自连到 4 选 1 MUX（多路选择器）。</li>
+<li><strong>选择</strong>：地址 <code>10</code> 选中第三根线，因此 <code>data[0] = 0</code>。</li>
+<li><strong>拼字</strong>：高两位各有一个 MUX，三个 MUX 共用地址，最终输出 <code>110</code>。</li>
+</ol>
+<p>如果只把地址改成 <code>01</code>，12 个 FF 中保存的数据不变，读口却要变成 <code>011</code>。<strong>地址变化到新值稳定之间，就是选路逻辑和布线引入的组合读延迟。</strong></p>
+<p>更新计数时，还要把读请求的 <code>queue_id</code> 与读出的值保持对应，直到减一结果写回同一项。这与<a href="../riscv-datapath-learning-notes/#%E4%BB%8E%E5%8D%95%E5%91%A8%E6%9C%9F%E5%88%B0%E6%B5%81%E6%B0%B4%E7%BA%BF">处理器流水线中让目标寄存器编号 <code>rd</code> 随结果传递</a>，本质上是同一个编号对应问题。</p>
+<h2 id="放大到-4-kb-存储之外还要付出什么"><a class="heading-anchor" href="#放大到-4-kb-存储之外还要付出什么" aria-label="Link to this section">#</a>放大到 4 KB：存储之外还要付出什么？</h2>
+<p>1024 个队列，每队列一个 32 位计数，共 <code>1024 × 32 ÷ 8 = 4096 B = 4 KB</code>。若全部用 FF 保存，除了数据位，还要实现按地址读取的选择网络。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>单读口表</th>
+<th align="right">4 项 × 3 位</th>
+<th align="right">1024 项 × 32 位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>保存数据</td>
+<td align="right">12 个 FF</td>
+<td align="right">32,768 个 FF</td>
+</tr>
+<tr>
+<td>选择地址</td>
+<td align="right">2 位</td>
+<td align="right">10 位</td>
+</tr>
+<tr>
+<td>读口规模</td>
+<td align="right">3 组 4 选 1</td>
+<td align="right">32 组 1024 选 1</td>
+</tr>
+</tbody></table></div>
+<figure><a class="article-image-link" href="figures/ff-table-storage-comparison.svg" target="_blank" rel="noopener noreferrer" title="查看原图"><img src="figures/ff-table-storage-comparison.svg" alt="同一张 4 KB 表：FF 的外部选择树与 BRAM 的块内选址。" loading="lazy"></a><figcaption>同一张 4 KB 表：FF 的外部选择树与 BRAM 的块内选址。</figcaption></figure>
+<p><strong>全 FF 实现</strong>：每个“1024 选 1”都要落实到多级选择逻辑。LUT（查找表）和专用 MUX 占用大量资源，分散在芯片各处的 FF 输出还要通过布线汇入选择树。具体慢在逻辑级数还是布线，要看布局布线后的关键路径报告。</p>
+<p><strong>BRAM（块随机存取存储器）实现</strong>：存储阵列、译码和读出电路全部位于专用硬核块内。若这张表能放进一个块，外部只需送入 10 位地址，从数据端口取回 32 位字，省掉庞大的外部选择树。代价是要遵守块的端口配置和同步读时序，下游减法器必须等待读结果。</p>
+<h2 id="回到-vivado-按访问方式选资源"><a class="heading-anchor" href="#回到-vivado-按访问方式选资源" aria-label="Link to this section">#</a>回到 Vivado：按访问方式选资源</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>资源</th>
+<th>读取特点与检查重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>FF</strong></td>
+<td>Q 端直接驱动逻辑，适合少量、频繁反馈的状态。检查反馈路径；扩成表后还要检查选择网络。</td>
+</tr>
+<tr>
+<td><strong>LUTRAM</strong></td>
+<td>可支持异步读，适合浅表。检查 LUT 用量和组合读延迟。</td>
+</tr>
+<tr>
+<td><strong>BRAM</strong></td>
+<td>同步读，适合较深且端口需求匹配的表。检查读延迟、端口带宽和同址依赖。</td>
+</tr>
+</tbody></table></div>
+<p>在 Vivado 中落地这类结构，建议按三步核对综合与实现结果：</p>
+<ol>
+<li><strong>先确认电路没有被优化掉。</strong> 地址若始终是常量 <code>count[0]</code>，其余项可能被裁掉；顶层若只输出与计数值无关的 <code>done</code>，减法器和存储也可能一起被删除。让真实地址与消费者接入，再检查综合报告里的 FF、LUTRAM 和 Block RAM Tile。</li>
+<li><strong>再用请求序列检查吞吐。</strong> 一读一写的简单双端口 RAM（SDP）可以让不同队列的读、写重叠，但连续更新同一个 <code>queue_id</code> 时，第二笔仍必须拿到最新值。若读不到，就需要转发在途结果（Bypass / Forwarding）或插入等待周期。</li>
+<li><strong>最后检查布局布线后的关键路径</strong>，确认目标频率下这一拍能够收敛。<strong>数组声明本身不能决定映射结果；读写方式、端口需求和结果依赖都要同时满足。</strong></li>
+</ol>
+<p>参考：<a class="external-reference" href="https://docs.amd.com/r/en-US/ug901-vivado-synthesis/RAM-HDL-Coding-Techniques" target="_blank" rel="noreferrer">AMD UG901：RAM 编码与映射</a>。</p>
+
+        </article>
+      </div>
+
+      <section class="article-related" aria-label="延伸阅读">
+        <h2>延伸阅读 · Related Notes</h2>
+        <div class="related-grid">
+          <a class="related-card" href="../riscv-datapath-learning-notes/">
+            <span class="related-card-meta">Inspiration · 约 9 分钟</span>
+            <span class="related-card-title">体系结构学习笔记：从 RISC-V 数据通路到时序与流水切分</span>
+            <span class="related-card-desc">梳理单周期与五级流水线数据通路、load-use 旁路边界、记分牌硬件实现，以及从建立/保持时间到 Vivado 时序与流水切分的核心问题。</span>
+          </a>
+          <a class="related-card" href="../hardware-domain-specific-design-2022-2026/">
+            <span class="related-card-meta">Chip Design · 约 8 分钟</span>
+            <span class="related-card-title">2022–2026 顶会中的网络领域定制硬件设计逻辑整理</span>
+            <span class="related-card-desc">从 12 篇 NSDI / SIGCOMM / OSDI / ASPLOS / HPCA 代表作中提炼网络定制硬件的共性设计逻辑链、画图范式与四层实验证据边界。</span>
+          </a>
+        </div>
+      </section>
+      <nav class="article-end" aria-label="Article navigation">
+        <span class="article-end-prev"></span>
+        <div class="article-end-center">
+          <a href="../../notes/">全部笔记</a>
+          <a href="#article">顶部 ↑</a>
+        </div>
+        <a class="article-end-next" href="../inalloc-infocom23/"><span class="article-end-label">较早一篇 →</span><span class="article-end-title">INAlloc：交换机内存共享与在线重分配</span></a>
+      </nav>
+    </main>
+
+    <script>
+      (() => {
+        const toc = document.querySelector(".article-toc");
+        const article = document.querySelector(".article-body");
+        if (!toc || !article) return;
+
+        const disclosure = toc.querySelector("details");
+        const summary = disclosure.querySelector("summary");
+        const currentTitle = summary.querySelector(".toc-current-title");
+        const currentPosition = summary.querySelector(".toc-current-position");
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let compact = null;
+
+        const headings = [...article.querySelectorAll("h2[id], h3[id]")];
+        const links = new Map(
+          [...toc.querySelectorAll("a[href^='#']")].map((link) => [decodeURIComponent(link.hash.slice(1)), link]),
+        );
+        const sectionLinks = [...toc.querySelectorAll("a[data-section-title]")];
+        const parentSections = new Map();
+        let sectionLink = null;
+        for (const heading of headings) {
+          if (heading.tagName === "H2") sectionLink = links.get(heading.id);
+          parentSections.set(heading.id, sectionLink);
+        }
+        let previousLink = null;
+        let previousSection = null;
+
+        function updateCurrentSection() {
+          if (compact && disclosure.open) return;
+          const threshold = compact
+            ? summary.getBoundingClientRect().bottom + 24
+            : parseFloat(getComputedStyle(toc).top) + 24;
+          let current = headings[0];
+
+          const nearBottom =
+            window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
+          if (nearBottom && headings.length) {
+            current = headings[headings.length - 1];
+          } else {
+            for (const heading of headings) {
+              if (heading.getBoundingClientRect().top <= threshold) current = heading;
+              else break;
+            }
+          }
+
+          const currentLink = links.get(current?.id);
+          const currentSection = parentSections.get(current?.id);
+          if (currentSection && currentSection !== previousSection) {
+            previousSection = currentSection;
+            currentTitle.textContent = currentSection.dataset.sectionTitle;
+            currentTitle.title = currentSection.textContent;
+            currentPosition.textContent = "· " + (sectionLinks.indexOf(currentSection) + 1) + "/" + sectionLinks.length;
+          }
+          const orderedLinks = [...links.values()];
+          const currentIndex = currentLink ? orderedLinks.indexOf(currentLink) : -1;
+          orderedLinks.forEach((link, idx) => {
+            const active = link === currentLink;
+            const isParent = Boolean(currentSection && link === currentSection && !active);
+            const isPast = currentIndex !== -1 && idx < currentIndex && !isParent;
+            const isUpcoming = currentIndex !== -1 && idx > currentIndex;
+            link.classList.toggle("is-current", active);
+            link.classList.toggle("is-current-parent", isParent);
+            link.classList.toggle("is-past", isPast);
+            link.classList.toggle("is-upcoming", isUpcoming);
+            if (active) link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
+          });
+
+          if (currentLink && currentLink !== previousLink) {
+            previousLink = currentLink;
+            if (!compact && toc.scrollHeight > toc.clientHeight) {
+              const targetTop = currentLink.offsetTop - (toc.clientHeight - currentLink.offsetHeight) / 2;
+              const maxTop = toc.scrollHeight - toc.clientHeight;
+              toc.scrollTo({
+                top: Math.max(0, Math.min(targetTop, maxTop)),
+                behavior: reducedMotion.matches ? "auto" : "smooth",
+              });
+            }
+          }
+        }
+
+        let frame = null;
+        function scheduleUpdate() {
+          if (frame !== null) return;
+          frame = requestAnimationFrame(() => {
+            frame = null;
+            updateCurrentSection();
+          });
+        }
+
+        function syncTocLayout() {
+          toc.classList.remove("is-collapsible");
+          const nextCompact = getComputedStyle(toc).position === "static";
+          toc.classList.toggle("is-collapsible", nextCompact);
+          if (compact !== nextCompact) disclosure.open = !nextCompact;
+          compact = nextCompact;
+          summary.tabIndex = compact ? 0 : -1;
+          scheduleUpdate();
+        }
+
+        summary.addEventListener("click", (event) => {
+          if (!compact) event.preventDefault();
+        });
+        toc.addEventListener("click", (event) => {
+          if (compact && event.target.closest("a[href^='#']")) disclosure.open = false;
+        });
+        disclosure.addEventListener("toggle", scheduleUpdate);
+        window.addEventListener("hashchange", scheduleUpdate);
+        window.addEventListener("load", scheduleUpdate);
+        window.addEventListener("scroll", scheduleUpdate, { passive: true });
+        window.addEventListener("resize", syncTocLayout);
+        syncTocLayout();
+      })();
+    </script>
+
+    <style>
+.image-viewer-trigger { cursor: zoom-in; }
+.image-viewer { box-sizing: border-box; width: calc(100vw - 48px); height: calc(100dvh - 48px); max-width: 1800px; max-height: none; padding: 0; border: 1px solid #d9d9d0; border-radius: 10px; background: #fdfcf9; color: #242822; box-shadow: 0 24px 90px #151d1740; }
+.image-viewer::backdrop { background: #1b241cd1; }
+.image-viewer-shell { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+.image-viewer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #dedfd6; font: 15px/1.4 'Source Sans 3', sans-serif; }
+.image-viewer-navigation, .image-viewer-zoom, .image-viewer-actions { display: flex; align-items: center; gap: 6px; }
+.image-viewer button, .image-viewer-original { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; box-sizing: border-box; padding: 6px 12px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.image-viewer button:hover:not(:disabled), .image-viewer-original:hover { background: #e9eee6; color: #276554; }
+.image-viewer button:focus-visible, .image-viewer a:focus-visible { outline: 2px solid #276554; outline-offset: 2px; }
+.image-viewer button:disabled { opacity: .3; cursor: default; }
+.image-viewer [data-action="close"] { font-size: 26px; }
+.image-viewer-count, .image-viewer-scale { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+.image-viewer-stage { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0; touch-action: none; user-select: none; background: #fff; }
+.image-viewer-picture { display: block; flex: none; max-width: none; max-height: none; object-fit: contain; transform-origin: center; }
+.image-viewer-picture[hidden] { display: none; }
+.image-viewer-stage.is-zoomed { cursor: grab; }
+.image-viewer-stage.is-zoomed:active { cursor: grabbing; }
+.image-viewer-status { position: absolute; margin: 24px; font: 16px/1.5 sans-serif; }
+.image-viewer-caption { margin: 0; padding: 12px 20px; border-top: 1px solid #dedfd6; max-height: 18dvh; overflow: auto; text-align: center; color: #526052; font: 15px/1.5 'Source Sans 3', sans-serif; overflow-wrap: anywhere; }
+html[data-theme="dark"] .image-viewer { border-color: rgba(232, 229, 222, 0.16); background: #20201d; color: #e8e5de; }
+html[data-theme="dark"] .image-viewer-toolbar { border-bottom-color: rgba(232, 229, 222, 0.14); }
+html[data-theme="dark"] .image-viewer button:hover:not(:disabled), html[data-theme="dark"] .image-viewer-original:hover { background: rgba(110, 184, 154, 0.14); color: #6eb89a; }
+html[data-theme="dark"] .image-viewer-caption { border-top-color: rgba(232, 229, 222, 0.14); color: #bcb8ae; }
+@media (max-width: 640px) {
+  .image-viewer { width: 100vw; height: 100dvh; max-width: none; margin: 0; border: 0; border-radius: 0; }
+  .image-viewer-toolbar { display: grid; grid-template-columns: 1fr auto; gap: 0; padding: max(6px, env(safe-area-inset-top)) 8px 6px; }
+  .image-viewer-zoom { grid-row: 2; grid-column: 1 / -1; justify-content: center; border-top: 1px solid #dedfd6; margin-top: 4px; }
+  .image-viewer-actions { grid-row: 1; grid-column: 2; }
+  .image-viewer-caption { padding: 10px 16px max(10px, env(safe-area-inset-bottom)); font-size: 14px; }
+}
+@media print { .image-viewer { display: none !important; } }
+</style><script>(function initializeImageViewer() {
+  if (!window.HTMLDialogElement) return;
+  const images = [...document.querySelectorAll('.article-body img')];
+  if (!images.length) return;
+  let dialog, stage, picture, caption, counter, zoomLabel, original;
+  let index = 0, scale = 1, x = 0, y = 0, baseWidth = 0, baseHeight = 0;
+  let opener, oldOverflow, oldPadding, readingPosition, generation = 0;
+  const pointers = new Map();
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  function paint() {
+    x = clamp(x, -Math.max(0, (baseWidth * scale - stage.clientWidth) / 2), Math.max(0, (baseWidth * scale - stage.clientWidth) / 2));
+    y = clamp(y, -Math.max(0, (baseHeight * scale - stage.clientHeight) / 2), Math.max(0, (baseHeight * scale - stage.clientHeight) / 2));
+    picture.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    stage.classList.toggle('is-zoomed', scale > 1);
+    zoomLabel.textContent = Math.round(scale * 100) + '%';
+    dialog.querySelector('[data-action="out"]').disabled = scale <= 1;
+    dialog.querySelector('[data-action="in"]').disabled = scale >= 8;
+  }
+
+  function fit() {
+    if (!picture.naturalWidth || !stage.clientWidth) return;
+    const ratio = Math.min(1, (stage.clientWidth - 24) / picture.naturalWidth, (stage.clientHeight - 24) / picture.naturalHeight);
+    baseWidth = picture.naturalWidth * ratio;
+    baseHeight = picture.naturalHeight * ratio;
+    picture.style.width = baseWidth + 'px';
+    picture.style.height = baseHeight + 'px';
+    scale = 1; x = 0; y = 0;
+    paint();
+  }
+
+  function zoom(value, clientX, clientY) {
+    if (!baseWidth) return;
+    const rect = stage.getBoundingClientRect();
+    const px = clientX == null ? 0 : clientX - rect.left - rect.width / 2;
+    const py = clientY == null ? 0 : clientY - rect.top - rect.height / 2;
+    const next = clamp(value, 1, 8), factor = next / scale;
+    x = px - (px - x) * factor;
+    y = py - (py - y) * factor;
+    scale = next;
+    paint();
+  }
+
+  function show(next) {
+    index = clamp(next, 0, images.length - 1);
+    const source = images[index];
+    const token = ++generation;
+    pointers.clear();
+    baseWidth = 0; baseHeight = 0; scale = 1; x = 0; y = 0;
+    picture.hidden = true;
+    paint();
+    caption.textContent = source.closest('figure')?.querySelector('figcaption')?.textContent || source.alt || '论文图片';
+    counter.textContent = `${index + 1} / ${images.length}`;
+    original.href = source.currentSrc || source.src;
+    picture.alt = source.alt;
+    stage.setAttribute('aria-busy', 'true');
+    dialog.querySelector('.image-viewer-status').textContent = '正在加载图片…';
+    dialog.querySelector('[data-action="previous"]').disabled = index === 0;
+    dialog.querySelector('[data-action="next"]').disabled = index === images.length - 1;
+    picture.onload = () => {
+      if (token !== generation) return;
+      stage.setAttribute('aria-busy', 'false');
+      dialog.querySelector('.image-viewer-status').textContent = '';
+      picture.hidden = false;
+      fit();
+    };
+    picture.onerror = () => {
+      if (token !== generation) return;
+      stage.setAttribute('aria-busy', 'false');
+      dialog.querySelector('.image-viewer-status').textContent = '图片暂时无法加载，可尝试打开原图。';
+    };
+    picture.src = original.href;
+  }
+
+  function create() {
+    dialog = document.createElement('dialog');
+    dialog.className = 'image-viewer';
+    dialog.setAttribute('aria-label', '图片浏览');
+    dialog.innerHTML = `<div class="image-viewer-shell">
+      <header class="image-viewer-toolbar">
+        <div class="image-viewer-navigation"><button type="button" data-action="previous" aria-label="上一张图片" title="上一张（←）">←</button><span class="image-viewer-count" aria-live="polite"></span><button type="button" data-action="next" aria-label="下一张图片" title="下一张（→）">→</button></div>
+        <div class="image-viewer-zoom"><button type="button" data-action="out" aria-label="缩小图片" title="缩小（−）">−</button><output class="image-viewer-scale" aria-label="相对适应窗口的缩放比例">100%</output><button type="button" data-action="in" aria-label="放大图片" title="放大（+）">+</button><button type="button" data-action="fit" title="适应窗口（0）">适应窗口</button></div>
+        <div class="image-viewer-actions"><a class="image-viewer-original" target="_blank" rel="noopener noreferrer">原图 ↗</a><button type="button" data-action="close" aria-label="关闭图片浏览" title="关闭（Esc）" autofocus>×</button></div>
+      </header>
+      <div class="image-viewer-stage"><img class="image-viewer-picture" draggable="false" alt=""><p class="image-viewer-status" role="status"></p></div>
+      <div class="image-viewer-caption"></div>
+    </div>`;
+    document.body.append(dialog);
+    stage = dialog.querySelector('.image-viewer-stage');
+    picture = dialog.querySelector('.image-viewer-picture');
+    caption = dialog.querySelector('.image-viewer-caption');
+    counter = dialog.querySelector('.image-viewer-count');
+    zoomLabel = dialog.querySelector('.image-viewer-scale');
+    original = dialog.querySelector('.image-viewer-original');
+    dialog.addEventListener('click', event => {
+      const action = event.target.closest('[data-action]')?.dataset.action;
+      if (action === 'close' || event.target === dialog) dialog.close();
+      if (action === 'previous') show(index - 1);
+      if (action === 'next') show(index + 1);
+      if (action === 'in') zoom(scale * 1.5);
+      if (action === 'out') zoom(scale / 1.5);
+      if (action === 'fit') fit();
+    });
+    dialog.addEventListener('close', () => {
+      pointers.clear();
+      document.body.style.overflow = oldOverflow;
+      document.body.style.paddingRight = oldPadding;
+      opener?.focus({ preventScroll: true });
+      window.scrollTo({ ...readingPosition, behavior: 'instant' });
+    });
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'Tab') {
+        const controls = [...dialog.querySelectorAll('button:not(:disabled), a[href]')];
+        const current = controls.indexOf(document.activeElement);
+        if (current < 0 || (!event.shiftKey && current === controls.length - 1) || (event.shiftKey && current === 0)) {
+          event.preventDefault();
+          controls[event.shiftKey ? controls.length - 1 : 0].focus();
+        }
+        return;
+      }
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const commands = { ArrowLeft: () => show(index - 1), ArrowRight: () => show(index + 1), '+': () => zoom(scale * 1.5), '=': () => zoom(scale * 1.5), '-': () => zoom(scale / 1.5), '0': fit };
+      if (commands[event.key]) { event.preventDefault(); commands[event.key](); }
+    });
+    stage.addEventListener('wheel', event => {
+      event.preventDefault();
+      zoom(scale * Math.exp(-clamp(event.deltaY, -100, 100) * .004), event.clientX, event.clientY);
+    }, { passive: false });
+    stage.addEventListener('dblclick', event => zoom(scale > 1 ? 1 : 2.5, event.clientX, event.clientY));
+    stage.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      stage.setPointerCapture(event.pointerId);
+    });
+    stage.addEventListener('pointermove', event => {
+      const previous = pointers.get(event.pointerId);
+      if (!previous) return;
+      const before = [...pointers.values()];
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const after = [...pointers.values()];
+      if (after.length === 2) {
+        const distance = pair => Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y);
+        const cx = (before[0].x + before[1].x) / 2, cy = (before[0].y + before[1].y) / 2;
+        if (distance(before) > 0) zoom(scale * distance(after) / distance(before), cx, cy);
+        x += (after[0].x + after[1].x) / 2 - cx;
+        y += (after[0].y + after[1].y) / 2 - cy;
+      } else if (after.length === 1 && scale > 1) {
+        x += event.clientX - previous.x;
+        y += event.clientY - previous.y;
+      }
+      paint();
+    });
+    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      stage.addEventListener(name, event => pointers.delete(event.pointerId));
+    }
+    new ResizeObserver(() => { if (dialog.open) fit(); }).observe(stage);
+  }
+
+  images.forEach((image, number) => {
+    const anchor = image.closest('a');
+    const trigger = anchor || image;
+    if (!anchor) { image.tabIndex = 0; image.setAttribute('role', 'button'); }
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-label', '放大图片：' + (image.alt || `第 ${number + 1} 张`));
+    trigger.title = '点击放大图片';
+    image.classList.add('image-viewer-trigger');
+    const open = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (!dialog) create();
+      opener = trigger;
+      readingPosition = { left: scrollX, top: scrollY };
+      window.scrollTo({ ...readingPosition, behavior: 'instant' });
+      oldOverflow = document.body.style.overflow;
+      oldPadding = document.body.style.paddingRight;
+      const gutter = innerWidth - document.documentElement.clientWidth;
+      if (gutter) document.body.style.paddingRight = (parseFloat(getComputedStyle(document.body).paddingRight) + gutter) + 'px';
+      document.body.style.overflow = 'hidden';
+      dialog.showModal();
+      window.scrollTo({ ...readingPosition, behavior: 'instant' });
+      show(number);
+    };
+    trigger.addEventListener('click', open);
+    if (!anchor) trigger.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') open(event);
+    });
+  });
+})();</script>
+    <footer>
+      <p class="footer-meta">© 2026 Kugai Chen</p>
+      <p class="footer-series">Paper Reading / Chip Design / Inspiration</p>
+      <a class="footer-top" href="#article">回到顶部 ↑</a>
+    </footer>
+  </body>
+</html>

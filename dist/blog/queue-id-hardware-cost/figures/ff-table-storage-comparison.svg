@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="540" viewBox="520 0 520 540" role="img" aria-labelledby="figure-title">
+<title id="figure-title">4 KB 表的全 FF 与 BRAM 实现</title>
+<defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+
+
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06" />
+    </filter>
+    <filter id="pillShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.12" />
+    </filter>
+
+
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#176893" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#B86910" />
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#715B78" />
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748B" />
+    </marker>
+
+
+    <pattern id="ffGrid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect x="1.5" y="1.5" width="7" height="7" rx="1.5" fill="#ECE8F0" stroke="#A69AAD" stroke-width="0.9" />
+    </pattern>
+
+
+    <pattern id="bramGrid" width="12" height="10" patternUnits="userSpaceOnUse">
+      <path d="M 12 0 L 0 0 0 10" fill="none" stroke="#334155" stroke-width="0.8" />
+    </pattern>
+  </defs>
+<g filter="url(#cardShadow)">
+    <rect x="530" y="20" width="490" height="500" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+  </g>
+
+
+  <rect x="548" y="38" width="24" height="24" rx="6" fill="#0F172A" />
+  <text x="560" y="55" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" class="sans">2</text>
+  <text x="582" y="55" fill="#0F172A" font-size="15" font-weight="700" class="sans">1024 项 × 32 位：同一张 4 KB 表的两种实现</text>
+  <line x1="548" y1="74" x2="1002" y2="74" stroke="#F1F5F9" stroke-width="1.5" />
+
+
+  <rect x="548" y="88" width="454" height="202" rx="12" fill="#FAF8FB" stroke="#DAD3DF" stroke-width="1.4" />
+
+  <rect x="562" y="100" width="90" height="22" rx="11" fill="#715B78" />
+  <text x="607" y="115" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" class="sans">方案 A · 全 FF</text>
+  <text x="662" y="115" fill="#514458" font-size="12" font-weight="600" class="sans">32,768 个触发器 + 32 组「1024:1」多级选择树</text>
+
+
+  <rect x="564" y="132" width="82" height="114" rx="6" fill="url(#ffGrid)" stroke="#887792" stroke-width="1.4" />
+  <text x="605" y="262" text-anchor="middle" fill="#514458" font-size="11" font-weight="700" class="mono">32,768 FF</text>
+  <text x="605" y="276" text-anchor="middle" fill="#66536D" font-size="10" class="sans">分布式存储节点</text>
+
+
+  <g stroke="#887792" stroke-width="1" stroke-opacity="0.55" fill="none">
+
+    <path d="M 646 142 C 674 142, 672 146, 698 146" />
+    <path d="M 646 154 C 676 154, 672 174, 698 174" />
+    <path d="M 646 168 C 674 168, 672 152, 698 152" />
+    <path d="M 646 180 C 674 180, 672 204, 698 204" />
+    <path d="M 646 194 C 674 194, 672 178, 698 178" />
+    <path d="M 646 208 C 674 208, 672 230, 698 230" />
+    <path d="M 646 222 C 674 222, 672 208, 698 208" />
+    <path d="M 646 236 C 674 236, 672 234, 698 234" />
+
+    <path d="M 726 149 L 760 163" />
+    <path d="M 726 177 L 760 171" />
+    <path d="M 726 205 L 760 207" />
+    <path d="M 726 233 L 760 215" />
+    <path d="M 726 177 C 744 177, 744 203, 760 203" stroke-opacity="0.35" />
+    <path d="M 726 205 C 744 205, 744 175, 760 175" stroke-opacity="0.35" />
+
+    <path d="M 792 167 L 826 184" stroke-width="1.4" stroke-opacity="0.8" />
+    <path d="M 792 211 L 826 196" stroke-width="1.4" stroke-opacity="0.8" />
+  </g>
+
+
+  <g fill="#FFFFFF" stroke="#715B78" stroke-width="1.3">
+    <polygon points="698,138 726,144 726,154 698,160" />
+    <polygon points="698,166 726,172 726,182 698,188" />
+    <polygon points="698,194 726,200 726,210 698,216" />
+    <polygon points="698,222 726,228 726,238 698,244" />
+  </g>
+
+  <g fill="#FFFFFF" stroke="#715B78" stroke-width="1.5">
+    <polygon points="760,152 792,160 792,174 760,182" />
+    <polygon points="760,196 792,204 792,218 760,226" />
+  </g>
+
+  <polygon points="826,170 862,180 862,200 826,210" fill="#ECE8F0" stroke="#715B78" stroke-width="1.8" />
+  <text x="843" y="194" text-anchor="middle" fill="#514458" font-size="9.5" font-weight="700" class="mono">MUX</text>
+
+
+  <path d="M 696 266 L 844 266" stroke="#B86910" stroke-width="1.6" />
+  <line x1="712" y1="266" x2="712" y2="244" stroke="#B86910" stroke-width="1.3" />
+  <line x1="776" y1="266" x2="776" y2="225" stroke="#B86910" stroke-width="1.3" />
+  <line x1="844" y1="266" x2="844" y2="208" stroke="#B86910" stroke-width="1.3" />
+  <text x="776" y="281" text-anchor="middle" fill="#B45309" font-size="10.5" font-weight="600" class="mono">addr[9:0] 高扇出译码</text>
+
+
+  <line x1="862" y1="190" x2="896" y2="190" stroke="#715B78" stroke-width="2.2" marker-end="url(#arrowRed)" />
+  <rect x="902" y="156" width="88" height="68" rx="8" fill="#FFFFFF" stroke="#887792" stroke-width="1.5" />
+  <text x="946" y="176" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700" class="mono">data[31:0]</text>
+  <rect x="910" y="185" width="72" height="16" rx="4" fill="#ECE8F0" />
+  <text x="946" y="197" text-anchor="middle" fill="#715B78" font-size="10" font-weight="700" class="sans">多级 LUT</text>
+  <text x="946" y="216" text-anchor="middle" fill="#66536D" font-size="10" font-weight="600" class="sans">检查布线延迟</text>
+
+
+  <rect x="548" y="304" width="454" height="198" rx="12" fill="#F8FAFC" stroke="#C6DFEA" stroke-width="1.5" />
+
+  <rect x="562" y="316" width="102" height="22" rx="11" fill="#176893" />
+  <text x="613" y="331" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" class="sans">方案 B · BRAM</text>
+  <text x="674" y="331" fill="#1E3A8A" font-size="12" font-weight="600" class="sans">存储阵列与选路电路封装进专用硅块</text>
+
+
+  <text x="564" y="381" fill="#B45309" font-size="11.5" font-weight="700" class="mono">addr[9:0]</text>
+  <line x1="564" y1="391" x2="664" y2="391" stroke="#B86910" stroke-width="2.4" marker-end="url(#arrowAmber)" />
+  <text x="612" y="406" text-anchor="middle" fill="#92400E" font-size="10" class="sans">10 位直入硬核</text>
+
+
+  <text x="580" y="434" fill="#475569" font-size="11" font-weight="600" class="mono">clk</text>
+
+  <polyline points="606,434 611,434 611,426 617,426 617,434 622,434" fill="none" stroke="#64748B" stroke-width="1.4" />
+  <line x1="628" y1="430" x2="664" y2="430" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrowSlate)" />
+
+
+  <g filter="url(#pillShadow)">
+    <rect x="672" y="352" width="186" height="106" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.6" />
+  </g>
+
+  <rect x="682" y="362" width="166" height="44" rx="5" fill="url(#bramGrid)" stroke="#1E293B" />
+  <text x="765" y="388" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" class="sans">BRAM 专用存储块</text>
+
+  <rect x="682" y="414" width="100" height="34" rx="5" fill="#1E293B" stroke="#334155" />
+  <text x="732" y="435" text-anchor="middle" fill="#93C5FD" font-size="10.5" font-weight="600" class="sans">块内阵列 + 译码</text>
+  <rect x="788" y="414" width="60" height="34" rx="5" fill="#1E3A8A" stroke="#4293BC" />
+  <text x="818" y="429" text-anchor="middle" fill="#DBEAFE" font-size="9.5" font-weight="700" class="sans">同步读</text>
+  <text x="818" y="442" text-anchor="middle" fill="#93C5FD" font-size="9" class="mono">FF</text>
+
+
+  <line x1="858" y1="405" x2="896" y2="405" stroke="#176893" stroke-width="2.6" marker-end="url(#arrowBlue)" />
+  <rect x="902" y="372" width="88" height="66" rx="8" fill="#EDF6FA" stroke="#176893" stroke-width="1.6" />
+  <text x="946" y="393" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700" class="mono">data[31:0]</text>
+  <rect x="910" y="404" width="72" height="22" rx="11" fill="#176893" />
+  <text x="946" y="419" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700" class="sans">时钟同步读</text>
+
+
+  <line x1="564" y1="472" x2="986" y2="472" stroke="#E2E8F0" stroke-width="1" />
+  <text x="572" y="490" fill="#395A65" font-size="11" font-weight="700" class="sans">单块内完成选址</text>
+  <text x="698" y="490" fill="#395A65" font-size="11" font-weight="700" class="sans">减少外部数据布线</text>
+  <text x="844" y="490" fill="#125478" font-size="11" font-weight="600" class="sans">按同步读安排流水</text>
+
+
+
+
+</svg>

@@ -1,106 +1,180 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Notes — Kugai Chen</title><meta name="description" content="论文阅读、体系结构学习与研究笔记。">
-<link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../article.css"></head>
-<body><a class="skip-link" href="#notes">Skip to notes</a>
-<header class="site-header article-site-header"><a class="brand" href="../">Kugai Chen</a><nav class="article-nav" aria-label="Primary navigation"><a href="./" aria-current="page">Notes</a><a href="../papers/">Map</a><a href="../#series">Series</a></nav></header>
-<main class="article-page notes-page" id="notes"><header class="article-hero"><h1>Notes</h1></header><div class="post-list">          <article class="post-item">
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fdfcf9" />
+    <title>Notes — Kugai Chen</title>
+    <meta name="description" content="论文精读、芯片与网络硬件设计、体系结构学习笔记全集。" />
+    <link rel="alternate" type="application/rss+xml" title="Research Notes — Kugai Chen" href="../rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Noto+Serif+SC:wght@400;600&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Serif+4:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../article.css" />
+    <script src="../site-ui.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#notes">Skip to notes</a>
+    <header class="site-header article-site-header">
+      <a class="brand" href="../">Kugai Chen</a>
+      <nav class="article-nav" aria-label="Primary navigation">
+        <a href="./" aria-current="page">Notes</a>
+        <a href="../papers/">Map</a>
+        <a href="../#series">Series</a>
+        <span class="article-header-controls">
+          <button type="button" class="ui-control-btn" data-toggle-theme aria-pressed="false">暗色</button>
+        </span>
+      </nav>
+    </header>
+    <main class="article-page notes-page" id="notes">
+      <header class="notes-hero">
+        <p class="eyebrow">ARCHIVE · 10 NOTES</p>
+        <h1>Notes<span class="title-period">.</span></h1>
+        <p class="notes-hero-desc">按时间收录全部论文精读、网络与芯片硬件设计整理及体系结构图解。可按专栏或关键词快速筛选。</p>
+      </header>
+      <section class="notes-toolbar" id="notes-filter" aria-label="筛选文章">
+        <div class="notes-tabs" role="group" aria-label="按专栏筛选">
+          <button type="button" class="notes-tab is-active" data-series-filter="" aria-pressed="true">全部 (10)</button>
+          <button type="button" class="notes-tab" data-series-filter="Paper Reading" aria-pressed="false">Paper Reading (7)</button>
+          <button type="button" class="notes-tab" data-series-filter="Chip Design" aria-pressed="false">Chip Design (2)</button>
+          <button type="button" class="notes-tab" data-series-filter="Inspiration" aria-pressed="false">Inspiration (1)</button>
+        </div>
+        <div class="notes-search-wrap">
+          <input id="notes-search" type="search" placeholder="搜索标题、关键词或主题…" autocomplete="off" aria-label="搜索文章" />
+          <span class="notes-count" id="notes-count">共 10 篇</span>
+        </div>
+      </section>
+      <div class="post-list">
+          <article class="post-item" data-series="Chip Design">
+            <div class="post-meta">
+              <time datetime="2026-11-26">Nov 2026</time>
+              <span class="post-series">Chip Design</span>
+              <span class="post-read-time">5 min</span>
+            </div>
+            <div class="post-info">
+              <h3><a href="../blog/queue-id-hardware-cost/">代码里只多了一个 [queue_id]，硬件为何天翻地覆？</a></h3>
+              <p>从一个计数器扩成 1024 个队列的计数表，追踪多出一个运行期下标如何在 FPGA 上引出选路树、读写端口、同步读延迟与 FF / LUTRAM / BRAM 选型权衡。</p>
+            </div>
+          </article>
+
+          <article class="post-item" data-series="Paper Reading">
             <div class="post-meta">
               <time datetime="2026-11-13">Nov 2026</time>
               <span class="post-series">Paper Reading</span>
+              <span class="post-read-time">8 min</span>
             </div>
             <div class="post-info">
               <h3><a href="../blog/inalloc-infocom23/">INAlloc：交换机内存共享与在线重分配</a></h3>
-              <p>从 INAlloc 看多个训练任务如何共享聚合内存，以及 Worker 如何在同一报文序号切换寻址。</p>
+              <p>拆解 INFOCOM 2023 INAlloc 如何把可编程交换机稀缺的 ~10 MB 聚合内存纳入多任务训练调度，并通过报文序号实现不停机的在线重分配。</p>
             </div>
           </article>
 
-          <article class="post-item">
+          <article class="post-item" data-series="Inspiration">
             <div class="post-meta">
               <time datetime="2026-10-31">Oct 2026</time>
               <span class="post-series">Inspiration</span>
+              <span class="post-read-time">9 min</span>
             </div>
             <div class="post-info">
-              <h3><a href="../blog/riscv-datapath-learning-notes/">体系结构学习笔记</a></h3>
-              <p>记录体系结构学习中的图解与简短笔记，持续补充。</p>
+              <h3><a href="../blog/riscv-datapath-learning-notes/">体系结构学习笔记：从 RISC-V 数据通路到时序与流水切分</a></h3>
+              <p>梳理单周期与五级流水线数据通路、load-use 旁路边界、记分牌硬件实现，以及从建立/保持时间到 Vivado 时序与流水切分的核心问题。</p>
             </div>
           </article>
 
-          <article class="post-item">
+          <article class="post-item" data-series="Paper Reading">
             <div class="post-meta">
               <time datetime="2026-10-13">Oct 2026</time>
               <span class="post-series">Paper Reading</span>
+              <span class="post-read-time">20 min</span>
             </div>
             <div class="post-info">
-              <h3><a href="../blog/atp-nsdi21-critical-reading/">读ATP：从多租户聚合，到一个完整的网络系统</a></h3>
-              <p>基于正式PDF高清原文的逻辑链式精读笔记：ATP如何提出多租户INA问题、设计端网协同协议、突破可编程交换机硬件限制，以及围绕系统设计开展实验与消融验证。</p>
+              <h3><a href="../blog/atp-nsdi21-critical-reading/">读 ATP：从多租户聚合，到一个完整的网络系统</a></h3>
+              <p>基于正式 PDF 高清原文的逻辑链式精读笔记：拆解 NSDI 2021 ATP 如何提出多租户在网聚合问题、设计端网协同协议、突破可编程交换机硬件限制并开展严密消融实验。</p>
             </div>
           </article>
 
-          <article class="post-item">
+          <article class="post-item" data-series="Chip Design">
             <div class="post-meta">
               <time datetime="2026-09-21">Sep 2026</time>
               <span class="post-series">Chip Design</span>
+              <span class="post-read-time">8 min</span>
             </div>
             <div class="post-info">
-              <h3><a href="../blog/hardware-domain-specific-design-2022-2026/">2022–2026顶会中的网络领域定制硬件设计逻辑整理</a></h3>
-              <p>梳理网络领域定制硬件的需求-设计原则-图与实验证据</p>
+              <h3><a href="../blog/hardware-domain-specific-design-2022-2026/">2022–2026 顶会中的网络领域定制硬件设计逻辑整理</a></h3>
+              <p>从 12 篇 NSDI / SIGCOMM / OSDI / ASPLOS / HPCA 代表作中提炼网络定制硬件的共性设计逻辑链、画图范式与四层实验证据边界。</p>
             </div>
           </article>
 
-          <article class="post-item">
+          <article class="post-item" data-series="Paper Reading">
             <div class="post-meta">
               <time datetime="2026-06-22">Jun 2026</time>
               <span class="post-series">Paper Reading</span>
+              <span class="post-read-time">6 min</span>
             </div>
             <div class="post-info">
-              <h3><a href="../blog/trio-sigcomm22/">读 Trio：实现类论文的故事、机制与实验写法</a></h3>
-              <p>沿着 Trio 的 use case、Microcode workflow、硬件定时器和聚合实验，学习实现类论文怎样把平台能力讲清楚。</p>
+              <h3><a href="../blog/trio-sigcomm22/">读 Trio：可编程路由器芯片的机制、定时卸载与论文写法</a></h3>
+              <p>对比 PISA 流水线与 Juniper Trio 多线程 PPE 架构，拆解 SIGCOMM 2022 Trio 的聚合 workflow、片上 REF 定时扫描机制与实现类顶会写法。</p>
             </div>
           </article>
 
-          <article class="post-item">
+          <article class="post-item" data-series="Paper Reading">
             <div class="post-meta">
               <time datetime="2026-04-15">Apr 2026</time>
               <span class="post-series">Paper Reading</span>
+              <span class="post-read-time">7 min</span>
             </div>
             <div class="post-info">
               <h3><a href="../blog/mccs-sigcomm24/">MCCS：从通信库到多租户集合通信服务</a></h3>
-              <p>从 MCCS 的服务化动机、接口挑战与实验递进，学习系统论文如何把问题、机制和证据串起来。</p>
+              <p>拆解 SIGCOMM 2024 MCCS 如何把多租户云中的集合通信从应用内通信库升级为云侧托管服务，并剖析其问题、机制与递进式实验写法。</p>
             </div>
           </article>
 
-          <article class="post-item">
+          <article class="post-item" data-series="Paper Reading">
             <div class="post-meta">
               <time datetime="2025-08-22">Aug 2025</time>
               <span class="post-series">Paper Reading</span>
+              <span class="post-read-time">7 min</span>
             </div>
             <div class="post-info">
-              <h3><a href="../blog/deepseek-v3-isca25/">读一读 Insights into DeepSeek-V3</a></h3>
-              <p>从互联带宽、量化与通信压缩，到节点限制路由和访存语义，记录对 DeepSeek-V3 硬件设计启示的理解。</p>
+              <h3><a href="../blog/deepseek-v3-isca25/">读 DeepSeek-V3 硬件启示录：从互联带宽到访存语义</a></h3>
+              <p>从 MoE 推理的互联带宽上限、低精度计算与 LogFMT 通信压缩，到节点限制路由、SM 开销与接收端访存顺序语义，拆解 DeepSeek-V3 给下一代 AI 硬件提出的架构需求。</p>
             </div>
           </article>
 
-          <article class="post-item">
+          <article class="post-item" data-series="Paper Reading">
             <div class="post-meta">
               <time datetime="2025-04-22">Apr 2025</time>
               <span class="post-series">Paper Reading</span>
+              <span class="post-read-time">6 min</span>
             </div>
             <div class="post-info">
               <h3><a href="../blog/crux-sigcomm24/">读 Crux：从通信调度到 GPU 利用率</a></h3>
-              <p>从通信争用与 GPU intensity 出发，读 Crux 的路径选择、优先级分配和实验设计。</p>
+              <p>从多任务训练的通信争用与 GPU intensity 出发，拆解 SIGCOMM 2024 Crux 的路径选择、优先级分配、交换机队列压缩与仿真证据。</p>
             </div>
           </article>
 
-          <article class="post-item">
+          <article class="post-item" data-series="Paper Reading">
             <div class="post-meta">
               <time datetime="2024-05-28">May 2024</time>
               <span class="post-series">Paper Reading</span>
+              <span class="post-read-time">11 min</span>
             </div>
             <div class="post-info">
               <h3><a href="../blog/enso-osdi23/">Ensō：从 packet buffer 到流式 NIC 接口</a></h3>
-              <p>沿着数据重组、缓存局部性和描述符开销，理解 Ensō 如何重做 NIC 与应用之间的通信接口。</p>
+              <p>用“拆信封”类比和 6 段原理动画，沿着数据重组、缓存局部性与描述符开销，理解 OSDI 2023 Best Paper Ensō 如何重做 NIC 与应用之间的流式通信接口。</p>
             </div>
-          </article></div></main>
-<footer><p class="footer-meta">© 2026 Kugai Chen</p><p class="footer-series">Paper Reading / Chip Design / Inspiration</p><a href="#notes">回到顶部 ↑</a></footer>
-</body></html>
+          </article>
+      </div>
+      <div class="notes-empty" id="notes-empty" hidden>
+        <p>没有找到匹配的笔记。</p>
+        <button type="button" class="ui-control-btn" id="notes-reset">显示全部</button>
+      </div>
+    </main>
+    <footer>
+      <p class="footer-meta">© 2026 Kugai Chen</p>
+      <p class="footer-series">Paper Reading / Chip Design / Inspiration</p>
+      <a class="footer-top" href="#notes">回到顶部 ↑</a>
+    </footer>
+  </body>
+</html>

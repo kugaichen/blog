@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="540" viewBox="0 0 520 540" role="img" aria-labelledby="figure-title">
+<title id="figure-title">4 项 × 3 位 FF 表的逐位选路</title>
+<defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+
+
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06" />
+    </filter>
+    <filter id="pillShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.12" />
+    </filter>
+
+
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#176893" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#B86910" />
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#715B78" />
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748B" />
+    </marker>
+
+
+    <pattern id="ffGrid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect x="1.5" y="1.5" width="7" height="7" rx="1.5" fill="#ECE8F0" stroke="#A69AAD" stroke-width="0.9" />
+    </pattern>
+
+
+    <pattern id="bramGrid" width="12" height="10" patternUnits="userSpaceOnUse">
+      <path d="M 12 0 L 0 0 0 10" fill="none" stroke="#334155" stroke-width="0.8" />
+    </pattern>
+  </defs>
+<g filter="url(#cardShadow)">
+    <rect x="20" y="20" width="475" height="500" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+  </g>
+
+
+  <rect x="38" y="38" width="24" height="24" rx="6" fill="#176893" />
+  <text x="50" y="55" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" class="sans">1</text>
+  <text x="72" y="55" fill="#0F172A" font-size="15" font-weight="700" class="sans">4 项 × 3 位：只看最低位 bit[0]</text>
+  <line x1="38" y1="74" x2="477" y2="74" stroke="#F1F5F9" stroke-width="1.5" />
+
+
+  <text x="59" y="96" text-anchor="middle" fill="#64748B" font-size="11" font-weight="600" class="mono">addr</text>
+  <text x="98" y="96" text-anchor="middle" fill="#94A3B8" font-size="11" class="mono">b[2]</text>
+  <text x="128" y="96" text-anchor="middle" fill="#94A3B8" font-size="11" class="mono">b[1]</text>
+  <text x="158" y="96" text-anchor="middle" fill="#176893" font-size="11" font-weight="700" class="mono">b[0]</text>
+
+
+
+  <g>
+    <rect x="38" y="106" width="142" height="40" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+    <text x="59" y="131" text-anchor="middle" fill="#64748B" font-size="12" font-weight="600" class="mono">00</text>
+    <rect x="85" y="113" width="26" height="26" rx="5" fill="#FFFFFF" stroke="#E2E8F0" />
+    <text x="98" y="131" text-anchor="middle" fill="#94A3B8" font-size="13" class="mono">1</text>
+    <rect x="115" y="113" width="26" height="26" rx="5" fill="#FFFFFF" stroke="#E2E8F0" />
+    <text x="128" y="131" text-anchor="middle" fill="#94A3B8" font-size="13" class="mono">0</text>
+    <rect x="145" y="113" width="26" height="26" rx="5" fill="#EDF6FA" stroke="#93C5FD" stroke-width="1.2" />
+    <text x="158" y="131" text-anchor="middle" fill="#176893" font-size="13" font-weight="700" class="mono">1</text>
+  </g>
+
+
+  <g>
+    <rect x="38" y="160" width="142" height="40" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+    <text x="59" y="185" text-anchor="middle" fill="#64748B" font-size="12" font-weight="600" class="mono">01</text>
+    <rect x="85" y="167" width="26" height="26" rx="5" fill="#FFFFFF" stroke="#E2E8F0" />
+    <text x="98" y="185" text-anchor="middle" fill="#94A3B8" font-size="13" class="mono">0</text>
+    <rect x="115" y="167" width="26" height="26" rx="5" fill="#FFFFFF" stroke="#E2E8F0" />
+    <text x="128" y="185" text-anchor="middle" fill="#94A3B8" font-size="13" class="mono">1</text>
+    <rect x="145" y="167" width="26" height="26" rx="5" fill="#EDF6FA" stroke="#93C5FD" stroke-width="1.2" />
+    <text x="158" y="185" text-anchor="middle" fill="#176893" font-size="13" font-weight="700" class="mono">1</text>
+  </g>
+
+
+  <g>
+    <rect x="38" y="214" width="142" height="40" rx="8" fill="#EDF6FA" stroke="#176893" stroke-width="1.8" />
+    <rect x="44" y="223" width="30" height="22" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1" />
+    <text x="59" y="238" text-anchor="middle" fill="#B45309" font-size="12" font-weight="700" class="mono">10</text>
+    <rect x="85" y="221" width="26" height="26" rx="5" fill="#FFFFFF" stroke="#C6DFEA" />
+    <text x="98" y="239" text-anchor="middle" fill="#475569" font-size="13" font-weight="600" class="mono">1</text>
+    <rect x="115" y="221" width="26" height="26" rx="5" fill="#FFFFFF" stroke="#C6DFEA" />
+    <text x="128" y="239" text-anchor="middle" fill="#475569" font-size="13" font-weight="600" class="mono">1</text>
+    <rect x="145" y="221" width="26" height="26" rx="5" fill="#176893" />
+    <text x="158" y="239" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" class="mono">0</text>
+  </g>
+
+
+  <g>
+    <rect x="38" y="268" width="142" height="40" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+    <text x="59" y="293" text-anchor="middle" fill="#64748B" font-size="12" font-weight="600" class="mono">11</text>
+    <rect x="85" y="275" width="26" height="26" rx="5" fill="#FFFFFF" stroke="#E2E8F0" />
+    <text x="98" y="293" text-anchor="middle" fill="#94A3B8" font-size="13" class="mono">0</text>
+    <rect x="115" y="275" width="26" height="26" rx="5" fill="#FFFFFF" stroke="#E2E8F0" />
+    <text x="128" y="293" text-anchor="middle" fill="#94A3B8" font-size="13" class="mono">0</text>
+    <rect x="145" y="275" width="26" height="26" rx="5" fill="#EDF6FA" stroke="#93C5FD" stroke-width="1.2" />
+    <text x="158" y="293" text-anchor="middle" fill="#176893" font-size="13" font-weight="700" class="mono">1</text>
+  </g>
+
+
+  <text x="109" y="328" text-anchor="middle" fill="#64748B" font-size="11" class="sans">12 个 FF 持续向外输出</text>
+
+
+
+  <path d="M 180 126 C 218 126, 218 156, 258 156" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 3" />
+  <path d="M 180 180 C 218 180, 218 189, 258 189" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 3" />
+  <path d="M 180 288 C 218 288, 218 255, 258 255" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 3" />
+
+  <path d="M 180 234 C 218 234, 218 222, 258 222" fill="none" stroke="#176893" stroke-width="2.8" marker-end="url(#arrowBlue)" />
+
+  <circle cx="180" cy="126" r="3" fill="#94A3B8" />
+  <circle cx="180" cy="180" r="3" fill="#94A3B8" />
+  <circle cx="180" cy="234" r="3.8" fill="#176893" />
+  <circle cx="180" cy="288" r="3" fill="#94A3B8" />
+
+
+  <polygon points="282,158 350,192 350,270 282,304" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 2" />
+  <polygon points="271,146 339,180 339,258 271,292" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.3" />
+
+  <text x="355" y="276" fill="#64748B" font-size="10.5" class="sans">b[1]、b[2] 同理</text>
+  <text x="355" y="291" fill="#64748B" font-size="10.5" class="sans">3 组拼出 <tspan fill="#0F172A" font-weight="700" class="mono">110</tspan></text>
+
+
+  <polygon points="260,134 328,168 328,246 260,280" fill="#FFFFFF" stroke="#176893" stroke-width="2.2" />
+  <text x="294" y="201" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700" class="mono">4:1</text>
+  <text x="294" y="218" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700" class="mono">MUX</text>
+  <text x="294" y="236" text-anchor="middle" fill="#176893" font-size="10.5" font-weight="600" class="mono">(bit 0)</text>
+
+
+  <line x1="294" y1="354" x2="294" y2="269" stroke="#B86910" stroke-width="2.2" marker-end="url(#arrowAmber)" />
+  <circle cx="294" cy="296" r="2.8" fill="#B86910" />
+  <circle cx="294" cy="283" r="2.8" fill="#B86910" />
+  <rect x="234" y="354" width="120" height="30" rx="15" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5" />
+  <text x="294" y="373" text-anchor="middle" fill="#B45309" font-size="12" font-weight="700" class="mono">addr = 10</text>
+  <text x="294" y="400" text-anchor="middle" fill="#B86910" font-size="10.5" class="sans">共用同一地址选路</text>
+
+
+  <line x1="328" y1="207" x2="372" y2="207" stroke="#176893" stroke-width="2.8" marker-end="url(#arrowBlue)" />
+  <rect x="378" y="185" width="98" height="44" rx="9" fill="#EDF6FA" stroke="#176893" stroke-width="1.8" />
+  <text x="427" y="203" text-anchor="middle" fill="#64748B" font-size="10.5" class="mono">data[0]</text>
+  <text x="427" y="221" text-anchor="middle" fill="#176893" font-size="14" font-weight="700" class="mono">= 0</text>
+
+
+  <rect x="38" y="422" width="439" height="80" rx="10" fill="#F8FAFC" stroke="#E2E8F0" />
+  <rect x="38" y="422" width="5" height="80" rx="2.5" fill="#176893" />
+  <text x="56" y="446" fill="#0F172A" font-size="12.5" font-weight="700" class="sans">改地址，观察读口</text>
+  <text x="56" y="468" fill="#475569" font-size="11.8" class="sans">addr：10 → 01，12 个 FF 中的数据保持不变。</text>
+  <text x="56" y="488" fill="#475569" font-size="11.8" class="sans">输出变化所需的时间，就是穿过选择网络的<tspan fill="#0F172A" font-weight="600">组合读延迟</tspan>。</text>
+</svg>
